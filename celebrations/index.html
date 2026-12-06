@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abhi & Manika · Celebrations</title>
+<meta name="description" content="Cocktail, Haldi, Wedding & Reception · 19–24 February 2027 · Haldwani & Sangrur">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Abhi &amp; Manika are getting married">
+<meta property="og:description" content="Cocktail, Haldi, Wedding & Reception · 19–24 February 2027 · Haldwani & Sangrur">
+<meta property="og:url" content="https://abhigoel51.github.io/abhi-weds-manika/celebrations/">
+<meta property="og:image" content="https://abhigoel51.github.io/abhi-weds-manika/celebrations/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3d0e1c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Jost:wght@400;500&display=swap">
+<style>
+/* VOICE occasion: tender, formal, hushed; one lovely object
+   IDEA a wax-sealed letterpress wedding card in a wine envelope, opened on a phone
+   PICTURE the couple painted in gouache, two lovebirds who travel through the card
+   COLOUR ivory paper, deep wine, antique gold, a breath of blush
+   TYPE Great Vibes for the names, Cormorant Garamond display, Jost text
+   LAYOUT one column card, max 460px, centred on wine; same on laptop and phone */
+:root{color-scheme:light;--wine:#561528;--wine2:#3d0e1c;--paper:#fbf6ee;--paper2:#f3e9da;--ink:#2a1a1e;--soft:#6b5157;--gold:#a8834a;--gold2:#d8bd86;--blush:#ecd3cb}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--wine2);color:var(--ink);font:16px/1.6 Jost,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body.locked{overflow:hidden}
+img{max-width:100%;display:block}
+.serif{font-family:"Cormorant Garamond",Georgia,serif}
+.script{font-family:"Great Vibes",cursive;font-weight:400}
+
+/* ---------- cover / envelope ---------- */
+#cover{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(120% 80% at 50% 30%,#6d1d33 0%,var(--wine2) 70%);transition:opacity .9s ease .6s,visibility 0s 1.5s}
+#cover::before{content:"";position:absolute;inset:0;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 6c3 8 9 14 17 17-8 3-14 9-17 17-3-8-9-14-17-17 8-3 14-9 17-17z' fill='none' stroke='%23d8bd86' stroke-width='1'/%3E%3C/svg%3E")}
+#cover.gone{opacity:0;visibility:hidden}
+.cv{position:relative;display:grid;justify-items:center;gap:22px;font-variant-numeric:lining-nums;text-align:center;color:var(--gold2)}
+.cv .pre{margin-bottom:22px;font:500 21px/1.2 "Cormorant Garamond",serif;letter-spacing:.02em;font-style:italic}
+.env{position:relative;width:min(78vw,330px);aspect-ratio:3/4;perspective:1200px}
+.env .body{position:absolute;inset:0;border-radius:6px;background:linear-gradient(160deg,#fbf3e6,#efe1cb);box-shadow:0 30px 60px -20px rgba(0,0,0,.55),inset 0 0 0 1px rgba(168,131,74,.35)}
+.env .body::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(to top right,transparent 49.6%,rgba(168,131,74,.25) 50%,transparent 50.4%),linear-gradient(to top left,transparent 49.6%,rgba(168,131,74,.25) 50%,transparent 50.4%);background-size:100% 100%}
+.env .names{position:absolute;left:0;right:0;bottom:16%;color:var(--wine);font-size:38px;line-height:1}
+.env .flap{position:absolute;left:0;right:0;top:0;height:56%;transform-origin:top;transition:transform .9s cubic-bezier(.6,0,.3,1);z-index:2}
+.env .flap svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 6px rgba(60,20,20,.18))}
+.seal{position:absolute;left:50%;top:56%;width:86px;height:86px;margin:-43px 0 0 -43px;z-index:3;border:0;padding:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 35% 30%,#a3313f,#6e1424 60%,#4c0b18);box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 0 0 5px rgba(255,255,255,.06),inset 0 -6px 10px rgba(0,0,0,.25);color:#f3d8a8;font:600 24px/1 "Cormorant Garamond",serif;transition:transform .5s,opacity .5s}
+.seal span{display:block;border:1.5px solid rgba(243,216,168,.6);border-radius:50%;margin:11px;height:64px;line-height:62px}
+.seal:focus-visible{outline:3px solid var(--gold2);outline-offset:4px}
+.cv .tap{font-size:14px;letter-spacing:.04em;color:#e8d3ac;animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.open .flap{transform:rotateX(180deg)}
+.open .seal{transform:scale(1.4);opacity:0}
+.env .perch{position:absolute;top:-34px;right:6%;width:92px;z-index:4}
+
+/* ---------- birds ---------- */
+.bird .bob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.bird .b2 .bob{animation-delay:-1.4s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-1.5px) rotate(-4deg)}70%{transform:translateY(0) rotate(3deg)}}
+.flyer{position:fixed;z-index:25;width:46px;pointer-events:none;left:-60px;top:40%;opacity:0}
+.flying .flyer{animation:fly 3.6s ease-in-out forwards}
+.flying .flyer.f2{animation-delay:.35s}
+@keyframes fly{0%{opacity:1;transform:translate(0,0)}50%{transform:translate(55vw,-22vh) rotate(-8deg)}100%{opacity:1;transform:translate(115vw,-8vh)}}
+
+/* ---------- card ---------- */
+main{font-variant-numeric:lining-nums;position:relative;max-width:460px;margin:0 auto;background:var(--paper);min-height:100%;box-shadow:0 0 80px rgba(0,0,0,.4)}
+main::before{content:"";position:absolute;inset:12px;border:1px solid rgba(168,131,74,.55);outline:1px solid rgba(168,131,74,.3);outline-offset:4px;pointer-events:none}
+section{position:relative;padding:44px 34px;text-align:center}
+.rule{width:120px;height:14px;margin:18px auto;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M0 7h48M72 7h48' stroke='%23a8834a' stroke-width='1'/%3E%3Cpath d='M60 1l6 6-6 6-6-6z' fill='none' stroke='%23a8834a'/%3E%3Ccircle cx='60' cy='7' r='1.6' fill='%23a8834a'/%3E%3C/svg%3E") center/contain no-repeat}
+.ganesh{width:84px;margin:6px auto 4px;mix-blend-mode:multiply}
+.mantra{font:500 17px/1.3 "Cormorant Garamond",serif;color:var(--gold);letter-spacing:.03em}
+.hosts{font:500 19px/1.5 "Cormorant Garamond",serif;color:var(--soft);margin:18px 0 0}
+.hosts b{font-weight:600;color:var(--ink)}
+.hero{margin:12px -14px 0;mix-blend-mode:multiply}
+.couple{font-size:clamp(54px,16vw,72px);line-height:.95;color:var(--wine);margin:6px 0 0}
+.couple .amp{display:block;font-size:.55em;color:var(--gold);margin:2px 0}
+.lede{font:500 19px/1.5 "Cormorant Garamond",serif;color:var(--soft);margin:14px auto 0;max-width:30ch}
+.nw{white-space:nowrap}
+.lede,.hosts{text-wrap:balance}
+.lede b{color:var(--ink);font-weight:600}
+h2{font:600 30px/1.1 "Cormorant Garamond",serif;color:var(--wine);margin:0}
+.sub{color:var(--soft);font-size:15px;margin:6px 0 0}
+
+/* scratch heart */
+.heart{position:relative;width:236px;height:212px;margin:22px auto 0;clip-path:url(#heartClip)}
+.heart .under{position:absolute;inset:0;display:grid;place-content:center;background:linear-gradient(160deg,#fff7ee,var(--blush));color:var(--wine);padding-bottom:18px}
+.heart .under .d{font:400 30px/1.1 Jost,sans-serif;letter-spacing:.04em}
+.heart .under .w{font:500 18px/1.3 "Cormorant Garamond",serif;color:var(--soft);font-style:italic}
+.heart canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .8s}
+.heart.done canvas{opacity:0;pointer-events:none}
+.hint{font-size:14px;color:var(--soft);margin-top:12px}
+.count{display:flex;justify-content:center;gap:10px;margin-top:22px}
+.count div{width:72px;padding:10px 0 8px;border:1px solid rgba(168,131,74,.45);background:#fffaf2}
+.count b{display:block;font:400 26px/1.1 Jost,sans-serif;color:var(--wine);font-variant-numeric:tabular-nums}
+.count span{font-size:13px;color:var(--soft)}
+
+/* events */
+.events{display:grid;gap:30px;margin-top:26px}
+.ev{position:relative;background:#fffaf3;border:1px solid rgba(168,131,74,.4);padding:0 22px 24px;text-align:center}
+.ev .pic{margin:0 -22px;aspect-ratio:4/3;overflow:hidden}
+.ev .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;mix-blend-mode:multiply}
+.ev .tag{display:inline-block;margin:-15px auto 0;position:relative;background:var(--wine);color:#f6e6c6;font:500 13px/1 Jost,sans-serif;letter-spacing:.04em;padding:8px 14px}
+.ev h3{font:600 30px/1.1 "Cormorant Garamond",serif;color:var(--wine);margin:14px 0 4px}
+.ev .when{font:500 19px/1.4 "Cormorant Garamond",serif;color:var(--ink)}
+.ev .when .t{white-space:nowrap}
+.ev .where{color:var(--soft);font-size:15px;margin:6px 0 16px}
+.ev .tbc{font-style:italic;color:var(--soft);font:italic 500 18px/1.4 "Cormorant Garamond",serif;margin:4px 0 6px}
+.ev .bird{position:absolute;right:10px;top:-30px;width:64px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border:1px solid var(--wine);color:var(--wine);background:transparent;font:500 15px/1 Jost,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+.btn:hover,.btn:focus-visible{background:var(--wine);color:#f6e6c6;outline:none}
+.btn.solid{background:var(--wine);color:#f6e6c6;width:100%}
+.btn.solid:hover,.btn.solid:focus-visible{background:var(--wine2)}
+.btn svg{width:16px;height:16px}
+
+/* rsvp */
+form{display:grid;gap:16px;text-align:left;margin-top:24px}
+label{font-size:14px;color:var(--soft);display:grid;gap:6px}
+input[type=text],textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fffaf3;border:1px solid rgba(168,131,74,.55);padding:12px 14px;width:100%}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.step{display:flex;align-items:center;gap:0;width:max-content;border:1px solid rgba(168,131,74,.55);background:#fffaf3}
+.step button{width:46px;height:46px;border:0;background:none;font:500 22px/1 Jost;color:var(--wine);cursor:pointer}
+.step output{width:44px;text-align:center;font:500 19px/1 Jost,sans-serif}
+.checks{display:grid;gap:8px}
+.checks label{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);min-height:30px}
+.checks input{width:20px;height:20px;accent-color:var(--wine)}
+.att{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.att label{display:block;cursor:pointer}
+.att input{position:absolute;opacity:0}
+.att span{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid rgba(168,131,74,.55);background:#fffaf3;color:var(--ink);font-size:15px}
+.att input:checked+span{background:var(--wine);color:#f6e6c6;border-color:var(--wine)}
+.att input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.note{font-size:13px;color:var(--soft);text-align:center}
+footer{padding:20px 34px 64px;text-align:center}
+footer .script{font-size:40px;color:var(--wine);line-height:1}
+footer p{margin:6px 0 0;color:var(--soft);font:500 18px/1.4 "Cormorant Garamond",serif}
+.foot-birds{width:120px;margin:0 auto 6px}
+#petals{position:fixed;inset:0;pointer-events:none;z-index:30}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="heartClip" clipPathUnits="objectBoundingBox"><path d="M.5 .98C.47 .95 .06 .66 .02 .36C-.02 .12 .16 .01 .29 .01C.4 .01 .47 .08 .5 .15C.53 .08 .6 .01 .71 .01C.84 .01 1.02 .12 .98 .36C.94 .66 .53 .95 .5 .98Z"/></clipPath>
+    <symbol id="lb" viewBox="0 0 60 50">
+      <path d="M8 34c-6 2-8 8-6 10 4-1 9-4 12-7z" fill="var(--c2)"/>
+      <ellipse cx="27" cy="31" rx="17" ry="13" fill="var(--c1)"/>
+      <path d="M15 30c5-7 16-8 22-2-5 7-15 9-22 2z" fill="var(--c2)"/>
+      <circle cx="40" cy="18" r="10" fill="var(--c1)"/>
+      <circle cx="43" cy="20" r="3.4" fill="#f3a9a0" opacity=".55"/>
+      <circle cx="42.5" cy="15.5" r="1.9" fill="#2a1a1e"/>
+      <circle cx="43.1" cy="14.9" r=".6" fill="#fff"/>
+      <path d="M49 17l7 3-7 3z" fill="#e2a64a"/>
+      <path d="M24 43l-1 5M31 43l1 5" stroke="#8a6a4a" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+<svg class="flyer f1" viewBox="0 0 60 50" style="--c1:#c97a86;--c2:#8e3a4c"><use href="#lb"/></svg>
+<svg class="flyer f2" viewBox="0 0 60 50" style="--c1:#c9a465;--c2:#7a5a2a"><use href="#lb"/></svg>
+<canvas id="petals"></canvas>
+
+<div id="cover" role="dialog" aria-label="Wedding invitation envelope">
+  <div class="cv">
+    <div class="pre">You are invited</div>
+    <div class="env" id="env">
+      <svg class="perch bird" viewBox="0 0 120 54" aria-hidden="true">
+        <g class="b1"><g class="bob"><svg x="0" y="2" width="60" height="50" style="--c1:#d38d97;--c2:#9a4456"><use href="#lb"/></svg></g></g>
+        <g class="b2"><g class="bob"><svg x="56" y="2" width="60" height="50" style="--c1:#d2ae6e;--c2:#87652f" transform="translate(172 0) scale(-1 1)"><use href="#lb"/></svg></g></g>
+      </svg>
+      <div class="body"><div class="names script">Abhi &amp; Manika</div></div>
+      <div class="flap"><svg viewBox="0 0 300 220" preserveAspectRatio="none"><defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6ead6"/><stop offset="1" stop-color="#e9d6b8"/></linearGradient></defs><path d="M0 0h300L150 220z" fill="url(#fg)" stroke="rgba(168,131,74,.5)"/></svg></div>
+      <button class="seal" id="seal" aria-label="Open the invitation"><span>A&amp;M</span></button>
+    </div>
+    <div class="tap">Tap the seal to open</div>
+  </div>
+</div>
+
+<main id="card">
+  <section>
+    <img class="ganesh" src="img/ganesh.png" alt="Lord Ganesha">
+    <div class="mantra">|| Shri Ganeshaya Namah ||</div>
+    <p class="hosts"><span class="nw">Smt. Sunita &amp; Shri <b>Prem Goyal</b></span><br>request the pleasure of your company<br>at the wedding of their son</p>
+    <img class="hero" src="img/hero.jpg" alt="Illustration of Abhi and Manika in wedding clothes">
+    <h1 class="couple script">Abhi<span class="amp">&amp;</span>Manika</h1>
+    <p class="lede">daughter of<br><span class="nw">Smt. Hema &amp; Shri <b>P.N. Sunal</b></span></p>
+    <div class="rule"></div>
+    <p class="lede">Four celebrations, one story. Come be part of every moment with us.</p>
+  </section>
+
+  <section style="padding-top:8px">
+    <h2>Save the date</h2>
+    <p class="sub">Scratch the heart to reveal it</p>
+    <div class="heart" id="heart">
+      <div class="under"><div class="d">20 · 02 · 2027</div><div class="w">Saturday, 7 pm onwards</div></div>
+      <canvas id="scratch" width="472" height="424" aria-label="Scratch to reveal the wedding date"></canvas>
+    </div>
+    <div class="count" id="count" aria-live="off"></div>
+  </section>
+
+  <section style="padding-top:8px">
+    <h2>The celebrations</h2>
+    <div class="rule"></div>
+    <div class="events" id="events"></div>
+  </section>
+
+  <section style="padding-top:8px">
+    <h2>Kindly RSVP</h2>
+    <p class="sub">Let us know you are coming</p>
+    <form id="rsvp" novalidate>
+      <label>Your name<input type="text" id="rname" autocomplete="name" placeholder="Full name"></label>
+      <div class="att" role="radiogroup" aria-label="Will you attend">
+        <label><input type="radio" name="att" id="att-yes" value="yes" checked><span>Joyfully yes</span></label>
+        <label><input type="radio" name="att" id="att-no" value="no"><span>Sadly no</span></label>
+      </div>
+      <label>Number of guests (including you)
+        <div class="step"><button type="button" id="minus" aria-label="Fewer guests">−</button><output id="guests">2</output><button type="button" id="plus" aria-label="More guests">+</button></div>
+      </label>
+      <div><div style="font-size:14px;color:var(--soft);margin-bottom:6px">Joining us for</div><div class="checks" id="checks"></div></div>
+      <label>A note for the couple (optional)<textarea id="rnote" placeholder="Your blessings"></textarea></label>
+      <a class="btn solid" id="send" href="#" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>
+        Send RSVP on WhatsApp</a>
+      <p class="note" id="rnote2"></p>
+    </form>
+  </section>
+
+  <footer>
+    <svg class="foot-birds bird" viewBox="0 0 120 54" aria-hidden="true">
+      <g class="b1"><g class="bob"><svg x="4" y="2" width="60" height="50" style="--c1:#d38d97;--c2:#9a4456"><use href="#lb"/></svg></g></g>
+      <g class="b2"><g class="bob"><svg x="52" y="2" width="60" height="50" style="--c1:#d2ae6e;--c2:#87652f" transform="translate(168 0) scale(-1 1)"><use href="#lb"/></svg></g></g>
+    </svg>
+    <div class="script">With love</div>
+    <p>The Goyal &amp; Sunal families</p>
+  </footer>
+</main>
+
+<script>
+{
+const EVENTS = [{"tag": "Friday, 19 February 2027", "name": "Cocktail Evening", "date": "Friday, 19 February 2027", "time": "", "venue": "Fortune Walkway Mall", "city": "Haldwani, Uttarakhand", "map": "https://maps.app.goo.gl/HGFxqPHUbyXiJ2rR9", "img": "cocktail.jpg", "alt": "Abhi and Manika raising a toast"}, {"tag": "Saturday, 20 February 2027", "name": "Haldi", "date": "Saturday, 20 February 2027", "time": "9 am onwards", "venue": "Fortune Walkway Mall", "city": "Haldwani, Uttarakhand", "map": "https://maps.app.goo.gl/HGFxqPHUbyXiJ2rR9", "img": "haldi.jpg", "alt": "Abhi and Manika at their haldi"}, {"tag": "Saturday, 20 February 2027", "name": "Wedding", "date": "Saturday, 20 February 2027", "time": "7 pm onwards", "venue": "Amar Garden", "city": "Haldwani, Uttarakhand", "map": "https://maps.app.goo.gl/UUzokTiaERKwX2x98", "img": "wedding.jpg", "alt": "Manika placing the varmala on Abhi"}, {"tag": "Wednesday, 24 February 2027", "name": "Reception", "date": "Wednesday, 24 February 2027", "time": "", "venue": "Starlit Lawn", "city": "Sangrur, Punjab", "map": "https://maps.app.goo.gl/eSHLeb8hpJXcw1e88", "img": "reception.jpg", "alt": "Abhi and Manika dancing"}];
+const RSVP_NUMBER = "";
+const WEDDING = new Date(2027, 1, 20, 19, 0, 0);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+const birdTag = (i) => i % 2 ? '' : `<svg class="bird" viewBox="0 0 60 50" aria-hidden="true" style="--c1:${i%4?'#d2ae6e':'#d38d97'};--c2:${i%4?'#87652f':'#9a4456'}"><g class="bob"><use href="#lb"/></g></svg>`;
+
+document.getElementById('events').innerHTML = EVENTS.map((e, i) => `
+  <article class="ev">
+    ${birdTag(i)}
+    <div class="pic"><img src="img/${esc(e.img)}" alt="${esc(e.alt)}" loading="lazy"></div>
+    <div class="tag">${esc(e.tag)}</div>
+    <h3>${esc(e.name)}</h3>
+    ${!e.date ? `<div class="tbc">Date and venue to follow</div>` : e.time ? `<div class="when"><span class="t">${esc(e.time)}</span></div>` : ''}
+    ${e.venue ? `<div class="where">${esc(e.venue)}<br>${esc(e.city)}</div>` : '<div class="where"></div>'}
+    ${e.map ? `<a class="btn" href="${esc(e.map)}" target="_blank" rel="noopener">${pin} Get directions</a>` : ''}
+  </article>`).join('');
+
+document.getElementById('checks').innerHTML = EVENTS.map((e, i) =>
+  `<label><input type="checkbox" id="ev-${i}" checked> ${esc(e.name)}</label>`).join('');
+
+/* countdown */
+const cEl = document.getElementById('count');
+const tick = () => {
+  let ms = Math.max(0, WEDDING - new Date());
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
+  cEl.innerHTML = [[d, d === 1 ? 'day' : 'days'], [h, 'hours'], [m, 'minutes']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+};
+tick(); setInterval(tick, 30000);
+
+/* petals */
+const pc = document.getElementById('petals'), px = pc.getContext('2d');
+let petals = [], raf = 0;
+const sizeP = () => { pc.width = innerWidth * devicePixelRatio; pc.height = innerHeight * devicePixelRatio; };
+sizeP(); addEventListener('resize', sizeP);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const burst = (n) => {
+  if (reduce) return;
+  const cols = ['#e8b4b8', '#d98c97', '#f0cfa0', '#c9a465', '#f5dcd5'];
+  for (let i = 0; i < n; i++) petals.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .6, r: 5 + Math.random() * 6, vy: 1 + Math.random() * 1.6, vx: -.5 + Math.random(), a: Math.random() * 6, va: -.05 + Math.random() * .1, c: cols[i % cols.length] });
+  if (!raf) raf = requestAnimationFrame(step);
+};
+const step = () => {
+  const k = devicePixelRatio; px.setTransform(k, 0, 0, k, 0, 0); px.clearRect(0, 0, innerWidth, innerHeight);
+  petals = petals.filter(p => p.y < innerHeight + 30);
+  for (const p of petals) {
+    p.y += p.vy; p.x += p.vx + Math.sin(p.y / 40) * .6; p.a += p.va;
+    px.save(); px.translate(p.x, p.y); px.rotate(p.a); px.fillStyle = p.c; px.globalAlpha = .85;
+    px.beginPath(); px.ellipse(0, 0, p.r, p.r * .55, 0, 0, 7); px.fill(); px.restore();
+  }
+  raf = petals.length ? requestAnimationFrame(step) : 0;
+};
+
+/* open envelope */
+const cover = document.getElementById('cover');
+document.getElementById('seal').addEventListener('click', () => {
+  document.getElementById('env').classList.add('open');
+  setTimeout(() => { cover.classList.add('gone'); document.body.classList.remove('locked'); document.body.classList.add('flying'); burst(46); }, 700);
+});
+
+/* scratch heart */
+const heart = document.getElementById('heart'), sc = document.getElementById('scratch'), sx = sc.getContext('2d');
+const g = sx.createLinearGradient(0, 0, sc.width, sc.height);
+g.addColorStop(0, '#c9a465'); g.addColorStop(.5, '#ead49f'); g.addColorStop(1, '#a8834a');
+sx.fillStyle = g; sx.fillRect(0, 0, sc.width, sc.height);
+sx.fillStyle = 'rgba(86,21,40,.75)'; sx.textAlign = 'center';
+sx.font = '600 44px "Cormorant Garamond", serif'; sx.fillText('scratch', sc.width / 2, sc.height * .46);
+sx.font = '500 30px Jost, sans-serif'; sx.fillText('here', sc.width / 2, sc.height * .58);
+sx.globalCompositeOperation = 'destination-out';
+let down = false, done = false, moves = 0;
+const scr = (ev) => {
+  const r = sc.getBoundingClientRect();
+  const x = (ev.clientX - r.left) * sc.width / r.width, y = (ev.clientY - r.top) * sc.height / r.height;
+  sx.beginPath(); sx.arc(x, y, 34, 0, 7); sx.fill();
+  if (++moves % 12 === 0) check();
+};
+const check = () => {
+  if (done) return;
+  const d = sx.getImageData(0, 0, sc.width, sc.height).data; let clear = 0;
+  for (let i = 3; i < d.length; i += 64) if (d[i] === 0) clear++;
+  if (clear / (d.length / 64) > .42) { done = true; heart.classList.add('done'); burst(36); }
+};
+sc.addEventListener('pointerdown', e => { down = true; sc.setPointerCapture(e.pointerId); scr(e); });
+sc.addEventListener('pointermove', e => { if (down) scr(e); });
+sc.addEventListener('pointerup', () => { down = false; check(); });
+sc.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { done = true; heart.classList.add('done'); } });
+sc.tabIndex = 0;
+
+/* rsvp */
+let guests = 2;
+const gOut = document.getElementById('guests'), send = document.getElementById('send'), n2 = document.getElementById('rnote2');
+const build = () => {
+  const name = document.getElementById('rname').value.trim();
+  const yes = document.getElementById('att-yes').checked;
+  const evs = EVENTS.filter((e, i) => document.getElementById('ev-' + i).checked).map(e => e.name);
+  const note = document.getElementById('rnote').value.trim();
+  let msg = `RSVP for Abhi & Manika's wedding\nName: ${name || '-'}\n`;
+  msg += yes ? `Attending: Yes, ${guests} guest${guests > 1 ? 's' : ''}\nEvents: ${evs.join(', ') || '-'}` : 'Attending: Sadly no';
+  if (note) msg += `\nNote: ${note}`;
+  send.href = RSVP_NUMBER ? `https://wa.me/${RSVP_NUMBER}?text=${encodeURIComponent(msg)}` : '#';
+  send.target = RSVP_NUMBER ? '_blank' : '';
+};
+const setG = v => { guests = Math.min(12, Math.max(1, v)); gOut.textContent = guests; build(); };
+document.getElementById('minus').addEventListener('click', () => setG(guests - 1));
+document.getElementById('plus').addEventListener('click', () => setG(guests + 1));
+document.getElementById('rsvp').addEventListener('input', build);
+document.getElementById('rsvp').addEventListener('submit', e => e.preventDefault());
+send.addEventListener('click', e => { if (!RSVP_NUMBER) { e.preventDefault(); n2.textContent = 'RSVP number will be added soon.'; } });
+build();
+}
+</script>
+</body>
+</html>
