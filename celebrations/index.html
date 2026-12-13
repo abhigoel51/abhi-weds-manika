@@ -29,6 +29,7 @@ html,body{margin:0;height:100%}
 body{background:var(--wine2);color:var(--ink);font:16px/1.6 Jost,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 body.locked{overflow:hidden}
 img{max-width:100%;display:block}
+[hidden]{display:none!important}
 .serif{font-family:"Cormorant Garamond",Georgia,serif}
 .script{font-family:"Parisienne",cursive;font-weight:400}
 
@@ -114,7 +115,7 @@ h2{font:600 30px/1.1 "Cormorant Garamond",serif;color:var(--wine);margin:0}
 /* rsvp */
 form{display:grid;gap:16px;text-align:left;margin-top:24px}
 label{font-size:14px;color:var(--soft);display:grid;gap:6px}
-input[type=text],textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fffaf3;border:1px solid rgba(168,131,74,.55);padding:12px 14px;width:100%}
+input[type=text],input[type=tel],textarea{font:16px Jost,sans-serif;color:var(--ink);background:#fffaf3;border:1px solid rgba(168,131,74,.55);padding:12px 14px;width:100%}
 textarea{min-height:76px;resize:vertical}
 input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 .step{display:flex;align-items:center;gap:0;width:max-content;border:1px solid rgba(168,131,74,.55);background:#fffaf3}
@@ -130,6 +131,11 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 .att input:checked+span{background:var(--wine);color:#f6e6c6;border-color:var(--wine)}
 .att input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
 .note{font-size:13px;color:var(--soft);text-align:center}
+.err{color:#a3313f;font-size:14px;text-align:center;margin:0}
+.err:empty{display:none}
+.thanks{margin-top:24px;padding:26px 20px;border:1px solid rgba(168,131,74,.45);background:#fffaf3}
+.thanks h3{font:600 28px/1.1 "Cormorant Garamond",serif;color:var(--wine);margin:0 0 8px}
+.thanks p{margin:0 0 16px;color:var(--soft)}
 footer{padding:20px 34px 64px;text-align:center}
 footer .script{font-size:40px;color:var(--wine);line-height:1}
 footer p{margin:6px 0 0;color:var(--soft);font:500 18px/1.4 "Cormorant Garamond",serif}
@@ -208,6 +214,7 @@ footer p{margin:6px 0 0;color:var(--soft);font:500 18px/1.4 "Cormorant Garamond"
     <p class="sub">Kindly confirm by <b class="nw">15 January 2027</b></p>
     <form id="rsvp" novalidate>
       <label>Your name<input type="text" id="rname" autocomplete="name" placeholder="Full name"></label>
+      <label id="rphoneRow" hidden>Your phone number<input type="tel" id="rphone" autocomplete="tel" inputmode="tel" placeholder="10-digit mobile number"></label>
       <div class="att" role="radiogroup" aria-label="Will you attend">
         <label><input type="radio" name="att" id="att-yes" value="yes" checked><span>Joyfully yes</span></label>
         <label><input type="radio" name="att" id="att-no" value="no"><span>Sadly no</span></label>
@@ -221,7 +228,14 @@ footer p{margin:6px 0 0;color:var(--soft);font:500 18px/1.4 "Cormorant Garamond"
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>
         Send RSVP on WhatsApp</a>
       <p class="note" id="rnote2">Or message us on WhatsApp at <span class="nw">+91 86994 46976</span></p>
+      <p class="err" id="rerr" role="alert"></p>
+      <button type="submit" class="btn solid" id="rsubmit" hidden>Send RSVP</button>
     </form>
+    <div class="thanks" id="rthanks" hidden>
+      <h3>Thank you!</h3>
+      <p id="rthanksText"></p>
+      <a class="btn" id="rwa" href="#" target="_blank" rel="noopener">Also tell us on WhatsApp</a>
+    </div>
   </section>
 
   <footer>
@@ -344,7 +358,48 @@ const setG = v => { guests = Math.min(12, Math.max(1, v)); gOut.textContent = gu
 document.getElementById('minus').addEventListener('click', () => setG(guests - 1));
 document.getElementById('plus').addEventListener('click', () => setG(guests + 1));
 document.getElementById('rsvp').addEventListener('input', build);
-document.getElementById('rsvp').addEventListener('submit', e => e.preventDefault());
+/* invites with a Google sheet: the form saves there, WhatsApp becomes optional afterwards */
+const GUEST_ENDPOINT = "";
+document.getElementById('rsvp').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!GUEST_ENDPOINT) return;
+  const err = document.getElementById('rerr'), btn = document.getElementById('rsubmit');
+  err.textContent = '';
+  const name = document.getElementById('rname').value.trim();
+  const phone = document.getElementById('rphone').value.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+  const yes = document.getElementById('att-yes').checked;
+  const events = EVENTS.filter((ev, i) => document.getElementById('ev-' + i).checked).map(ev => ev.name.toLowerCase());
+  if (!name) { err.textContent = 'Please write your name.'; document.getElementById('rname').focus(); return; }
+  if (phone.length < 10) { err.textContent = 'Please add a 10-digit phone number.'; document.getElementById('rphone').focus(); return; }
+  if (yes && !events.length) { err.textContent = 'Please pick at least one function.'; return; }
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const r = await fetch(GUEST_ENDPOINT, { method: 'POST', body: JSON.stringify({ action: 'guest', name, phone, coming: yes, guests, events,
+      note: document.getElementById('rnote').value.trim() }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    build();
+    document.getElementById('rwa').href = send.href;
+    document.getElementById('rsvp').hidden = true;
+    const t = document.getElementById('rthanks');
+    document.getElementById('rthanksText').textContent = yes
+      ? `We have your RSVP for ${guests === 1 ? 'you' : guests + ' guests'}. See you there, ${name.split(' ')[0]}!`
+      : `We'll miss you, ${name.split(' ')[0]}. Thank you for letting us know.`;
+    t.hidden = false;
+    t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    burst(30);
+  } catch (e2) {
+    btn.disabled = false; btn.textContent = 'Send RSVP';
+    err.innerHTML = 'Could not send. Please check your internet and try again, or use WhatsApp below.';
+    send.hidden = false;
+  }
+});
+if (GUEST_ENDPOINT) {
+  document.getElementById('rphoneRow').hidden = false;
+  document.getElementById('rsubmit').hidden = false;
+  send.hidden = true;
+  n2.hidden = true;
+}
 send.addEventListener('click', e => { if (!RSVP_NUMBER) { e.preventDefault(); n2.textContent = 'RSVP number will be added soon.'; } });
 build();
 }
