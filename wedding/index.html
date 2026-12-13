@@ -364,7 +364,7 @@ build();
 <script>
 /* background music: flute intro once, then the song's chosen part on loop. Starts on the seal tap (phones need a tap for sound). */
 {
-const HAS_INTRO = false, HAS_SONG = false;
+const HAS_INTRO = false, HAS_SONG = true;
 const btn = document.getElementById('music');
 if (HAS_SONG) {
   const song = new Audio('audio/song.mp3'); song.loop = true; song.preload = 'auto';
