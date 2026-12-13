@@ -349,5 +349,54 @@ send.addEventListener('click', e => { if (!RSVP_NUMBER) { e.preventDefault(); n2
 build();
 }
 </script>
+<button id="music" class="music" hidden aria-label="Mute music" aria-pressed="false">
+  <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+  <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>
+</button>
+<style>
+.music{position:fixed;z-index:15;bottom:18px;right:max(16px,calc(50vw - 230px + 16px));width:46px;height:46px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:#f3d8a8;background:rgba(61,14,28,.88);border:1px solid rgba(216,189,134,.7);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.music[hidden]{display:none}
+.music svg{width:21px;height:21px}
+.music .off,.music[aria-pressed=true] .on{display:none}
+.music[aria-pressed=true] .off{display:block}
+.music:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+</style>
+<script>
+/* background music: flute intro once, then the song's chosen part on loop. Starts on the seal tap (phones need a tap for sound). */
+{
+const HAS_INTRO = false, HAS_SONG = false;
+const btn = document.getElementById('music');
+if (HAS_SONG) {
+  const song = new Audio('audio/song.mp3'); song.loop = true; song.preload = 'auto';
+  const intro = HAS_INTRO ? new Audio('audio/intro.mp3') : null;
+  if (intro) intro.preload = 'auto';
+  let phase = intro ? 'intro' : 'song', muted = false, started = false;
+  const cur = () => phase === 'intro' ? intro : song;
+  const toSong = () => { phase = 'song'; if (!muted && !document.hidden) song.play().catch(() => {}); };
+  if (intro) { intro.addEventListener('ended', toSong); intro.addEventListener('error', toSong); }
+  document.getElementById('seal').addEventListener('click', () => {
+    if (started) return;
+    started = true;
+    if (intro) {
+      /* unlock the song inside this tap too (iPhone), then start the flute */
+      song.muted = true;
+      song.play().then(() => { if (phase === 'intro') { song.pause(); song.currentTime = 0; } song.muted = muted; }).catch(() => {});
+      intro.play().catch(toSong);
+    } else song.play().catch(() => {});
+    btn.hidden = false;
+  });
+  btn.addEventListener('click', () => {
+    muted = !muted;
+    btn.setAttribute('aria-pressed', muted);
+    btn.setAttribute('aria-label', muted ? 'Play music' : 'Mute music');
+    if (muted) cur().pause(); else cur().play().catch(() => {});
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!started || muted) return;
+    if (document.hidden) cur().pause(); else cur().play().catch(() => {});
+  });
+}
+}
+</script>
 </body>
 </html>
