@@ -152,6 +152,12 @@ input[type=tel]{font:16px Jost,sans-serif;color:var(--ink);background:#fffaf3;bo
 .chips input:checked+span{background:var(--wine);color:#f6e6c6;border-color:var(--wine)}
 .chips input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
 .fbtn{width:100%;position:relative}
+.idlist{display:grid;gap:14px;margin-top:12px}
+.idrow .idn{font:600 19px/1.2 "Cormorant Garamond",serif;color:var(--wine);margin-bottom:6px}
+.tsum{font:italic 500 19px/1.4 "Cormorant Garamond",serif;color:var(--wine);margin:12px 0 0;text-align:center}
+.tsum:empty{display:none}
+#idBox .checks label{align-items:flex-start;font-size:14px;line-height:1.5;color:var(--soft)}
+#idBox .checks input{flex:none;margin-top:1px}
 .fname{font-size:13px;color:var(--soft);margin-top:6px;word-break:break-word}
 .no .yesonly{display:none!important}
 .err{color:#a3313f;font-size:14px;text-align:center;min-height:0}
@@ -247,32 +253,30 @@ input[type=tel]{font:16px Jost,sans-serif;color:var(--ink);background:#fffaf3;bo
       <div class="people" id="people"></div>
       <button type="button" class="btn yesonly" id="addp">+ Add a family member</button>
 
-      <div class="yesonly">
-        <div class="lbl">How will you travel to the functions?</div>
-        <div class="att three" role="radiogroup" aria-label="Travel">
-          <label><input type="radio" name="travel" value="Bus (arranged by us)"><span>Bus we arrange</span></label>
-          <label><input type="radio" name="travel" value="Own car"><span>Own car</span></label>
-          <label><input type="radio" name="travel" value="Other"><span>Other</span></label>
-        </div>
-        <input type="text" id="travelOther" class="hidden" style="margin-top:8px" placeholder="Train, flight, taxi…">
-      </div>
-      <label class="yesonly">Number of people travelling
-        <div class="step"><button type="button" id="minus" aria-label="Fewer people">−</button><output id="tcount">1</output><button type="button" id="plus" aria-label="More people">+</button></div>
-      </label>
-
-      <div class="yesonly hidden" id="idBox">
+      <div class="yesonly" id="idBox">
         <div class="lbl">ID for the hotel stay</div>
-        <p class="small">For everyone who needs a hotel room. Please share a <b>masked Aadhaar</b> (only the last 4 digits visible, from the mAadhaar app or the UIDAI website) or any photo ID: driving licence, voter ID or passport. Photos or PDF.</p>
+        <p class="small">We are booking hotel rooms for everyone coming. Please share a <b>masked Aadhaar</b> for each person (only the last 4 digits visible, from the mAadhaar app or the UIDAI website), or any photo ID: driving licence, voter ID or passport. Photos or PDF.</p>
         <div class="att" role="radiogroup" aria-label="How to upload IDs">
           <label><input type="radio" name="idmode" value="each" checked><span>One by one</span></label>
           <label><input type="radio" name="idmode" value="all"><span>All together</span></label>
         </div>
-        <p class="small" id="idEachNote" style="margin-top:10px">Add each person's ID in their box above.</p>
-        <div id="idAll" class="hidden" style="margin-top:10px">
+        <div class="idlist" id="idEach"></div>
+        <div id="idAll" class="hidden" style="margin-top:12px">
           <label class="btn fbtn">Choose ID files for the family<input type="file" id="allFiles" class="vh" accept="image/*,application/pdf" multiple></label>
           <div class="fname" id="allName"></div>
         </div>
         <div class="checks" style="margin-top:12px"><label><input type="checkbox" id="consent"> These IDs are used only for the hotel booking and are deleted after the wedding.</label></div>
+      </div>
+
+      <div class="yesonly">
+        <div class="lbl">How will you travel to the functions?</div>
+        <div class="att three" role="radiogroup" aria-label="Travel">
+          <label><input type="radio" name="travel" value="Bus"><span>Bus</span></label>
+          <label><input type="radio" name="travel" value="Own car"><span>Own car</span></label>
+          <label><input type="radio" name="travel" value="Other"><span>Other</span></label>
+        </div>
+        <input type="text" id="travelOther" class="hidden" style="margin-top:8px" placeholder="Train, flight, taxi…">
+        <p class="tsum" id="tsum"></p>
       </div>
 
       <label>A note for the couple (optional)<textarea id="rnote" placeholder="Your blessings, food preference, pickup needs…"></textarea></label>
@@ -431,7 +435,7 @@ const shrink = async (f, max, q) => {
 };
 
 const form = $('rsvp'), peopleEl = $('people'), err = $('err'), statusEl = $('status');
-let pid = 0, tcount = 1, tTouched = false;
+let pid = 0;
 const personNode = () => {
   const id = pid++;
   const d = document.createElement('div');
@@ -441,23 +445,29 @@ const personNode = () => {
     <label>Name<input type="text" class="pn" placeholder="Full name"></label>
     <div class="yesonly"><div class="lbl">Will attend</div><div class="chips">${EVENTS.map(e =>
       `<label><input type="checkbox" class="pev" value="${esc(e.key)}" checked><span>${esc(short(e.name))}</span></label>`).join('')}</div></div>
-    <div class="yesonly"><div class="lbl">Needs a hotel room?</div><div class="att">
-      <label><input type="radio" name="room${id}" value="1" checked><span>Yes</span></label>
-      <label><input type="radio" name="room${id}" value="0"><span>No</span></label></div></div>
-    <div class="yesonly pidbox"><div class="lbl">ID for the hotel (front and back)</div>
-      <label class="btn fbtn">Choose ID<input type="file" class="vh pf" accept="image/*,application/pdf" multiple></label>
-      <div class="fname"></div></div>`;
+`;
+  /* this person's ID row lives in the ID section below the family list */
+  d.idRow = document.createElement('div');
+  d.idRow.className = 'idrow';
+  d.idRow.innerHTML = `<div class="idn"></div>
+    <label class="btn fbtn">Choose ID (front and back)<input type="file" class="vh pf" accept="image/*,application/pdf" multiple></label>
+    <div class="fname"></div>`;
   d.querySelector('.x').addEventListener('click', () => { d.remove(); sync(); });
-  d.querySelector('.pf').addEventListener('change', e => { d.querySelector('.fname').textContent = [...e.target.files].map(f => f.name).join(', '); });
+  d.idRow.querySelector('.pf').addEventListener('change', e => { d.idRow.querySelector('.fname').textContent = [...e.target.files].map(f => f.name).join(', '); });
   return d;
 };
 const addPerson = () => { peopleEl.appendChild(personNode()); sync(); };
 const cards = () => [...peopleEl.children];
 const coming = () => $('att-yes').checked;
-const roomOf = c => c.querySelector('input[type=radio]:checked').value === '1';
 const idMode = () => form.querySelector('input[name=idmode]:checked').value;
 const travel = () => { const r = form.querySelector('input[name=travel]:checked'); return r ? (r.value === 'Other' ? 'Other: ' + ($('travelOther').value.trim() || '-') : r.value) : ''; };
-const setT = v => { tcount = Math.min(40, Math.max(1, v)); $('tcount').textContent = tcount; };
+const travelLine = (n) => {
+  const r = form.querySelector('input[name=travel]:checked');
+  if (!r) return '';
+  const how = r.value === 'Bus' ? 'by bus' : r.value === 'Own car' ? 'in your own car' : ($('travelOther').value.trim() ? 'by ' + $('travelOther').value.trim() : 'another way');
+  const who = n === 1 ? 'You will be' : n === 2 ? 'Both of you will be' : `All ${n} of you will be`;
+  return `${who} travelling ${how}.`;
+};
 function sync() {
   const yes = coming();
   form.classList.toggle('no', !yes);
@@ -465,20 +475,18 @@ function sync() {
     c.querySelector('.pt').textContent = i ? 'Family member ' + (i + 1) : 'You';
     c.querySelector('.x').classList.toggle('hidden', i === 0);
     c.querySelector('.pn').autocomplete = i ? 'off' : 'name';
-    c.querySelector('.pidbox').classList.toggle('hidden', !(roomOf(c) && idMode() === 'each'));
+    c.idRow.querySelector('.idn').textContent = c.querySelector('.pn').value.trim() || (i ? 'Family member ' + (i + 1) : 'You');
   });
-  const anyRoom = cards().some(roomOf);
-  $('idBox').classList.toggle('hidden', !anyRoom);
+  $('idEach').replaceChildren(...cards().map(c => c.idRow));
+  $('idEach').classList.toggle('hidden', idMode() !== 'each');
   $('idAll').classList.toggle('hidden', idMode() !== 'all');
-  $('idEachNote').classList.toggle('hidden', idMode() !== 'each');
   $('travelOther').classList.toggle('hidden', !(form.querySelector('input[name=travel]:checked') || {}).value?.startsWith('Other'));
-  if (!tTouched) setT(cards().length);
+  $('tsum').textContent = travelLine(cards().length);
 }
 $('addp').addEventListener('click', addPerson);
-$('minus').addEventListener('click', () => { tTouched = true; setT(tcount - 1); });
-$('plus').addEventListener('click', () => { tTouched = true; setT(tcount + 1); });
 $('allFiles').addEventListener('change', e => { $('allName').textContent = [...e.target.files].map(f => f.name).join(', '); });
 form.addEventListener('change', sync);
+form.addEventListener('input', sync);
 addPerson();
 
 let famId = '', sentFiles = 0;
@@ -487,8 +495,8 @@ const bar = (el, f) => { el.querySelector('i').style.width = Math.round(f * 100)
 const summary = (people) => {
   let m = `RSVP for Abhi & Manika's wedding\n`;
   if (!coming()) return m + `${people[0].name}: sadly can't make it`;
-  m += people.map(p => `• ${p.name}: ${EVENTS.filter(e => p.ev[e.key]).map(e => short(e.name)).join(', ') || '-'}${p.room ? ' (hotel room)' : ''}`).join('\n');
-  return m + `\nTravel: ${travel()}, ${tcount} people`;
+  m += people.map(p => `• ${p.name}: ${EVENTS.filter(e => p.ev[e.key]).map(e => short(e.name)).join(', ') || '-'}`).join('\n');
+  return m + `\nTravel: ${travel()}, ${people.length} ${people.length === 1 ? 'person' : 'people'}`;
 };
 
 form.addEventListener('submit', async (e) => {
@@ -499,8 +507,7 @@ form.addEventListener('submit', async (e) => {
   let people = cards().map(c => ({
     name: c.querySelector('.pn').value.trim(),
     ev: Object.fromEntries([...c.querySelectorAll('.pev')].map(x => [x.value, yes && x.checked])),
-    room: yes && roomOf(c),
-    files: [...c.querySelector('.pf').files]
+    files: [...c.idRow.querySelector('.pf').files]
   }));
   if (!yes) people = people.slice(0, 1);
   const fail = (m, el) => { err.textContent = m; if (el) el.focus(); };
@@ -511,10 +518,9 @@ form.addEventListener('submit', async (e) => {
   if (yes && people.some(p => !EVENTS.some(ev => p.ev[ev.key]))) return fail('Please pick at least one function for each person.');
   if (yes && !travel()) return fail('Please choose how you will travel.');
   const idFiles = [];
-  if (yes && people.some(p => p.room)) {
+  if (yes) {
     if (idMode() === 'each') {
       for (const [i, p] of people.entries()) {
-        if (!p.room) continue;
         if (!p.files.length) return fail(`Please add the ID for ${p.name}, or choose "All together".`);
         p.files.forEach(f => idFiles.push({ f, i, name: p.name }));
       }
@@ -532,7 +538,7 @@ form.addEventListener('submit', async (e) => {
   try {
     if (!famId) {
       statusEl.textContent = 'Saving your RSVP…';
-      const r = await post({ action: 'rsvp', coming: yes, phone, travel: yes ? travel() : '', travelCount: tcount,
+      const r = await post({ action: 'rsvp', coming: yes, phone, travel: yes ? travel() : '', travelCount: people.length,
         note: $('rnote').value.trim(), people: people.map(({ files, ...p }) => p) });
       famId = r.familyId;
     }
