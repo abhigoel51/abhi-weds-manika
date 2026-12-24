@@ -142,7 +142,82 @@ footer p{margin:6px 0 0;color:var(--soft);font:500 18px/1.4 "Cormorant Garamond"
 .foot-birds{width:120px;margin:0 auto 6px}
 #petals{position:fixed;inset:0;pointer-events:none;z-index:30}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---------- step-by-step RSVP (big text, one question at a time) ---------- */
+.rs{margin-top:22px;text-align:left;font-size:16px;line-height:1.45;scroll-margin-top:16px}
+.rs [hidden]{display:none!important}
+.rs form{display:block;margin:0}
+.rs .top{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:4px;color:var(--soft);font-size:14px}
+.rs .back{border:0;background:none;color:var(--wine);font:500 15px Jost,sans-serif;min-height:44px;padding:0 12px 0 0;cursor:pointer}
+.rs .back::before{content:"\2039";font-size:21px;line-height:0;margin-right:7px;position:relative;top:2px}
+.rs h3{font:600 26px/1.15 "Cormorant Garamond",serif;color:var(--wine);margin:0 0 16px;outline:none;text-wrap:balance}
+.rs .hint2{color:var(--soft);font-size:15px;margin:-6px 0 14px}
+.rs .stack{display:grid;gap:10px}
+.rs .big{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:9px 14px;border:1px solid var(--gold);background:#fffaf3;color:var(--ink);font:500 16px/1.25 Jost,sans-serif;text-align:left;cursor:pointer;position:relative}
+.rs .big small{display:block;font:400 14px/1.3 Jost,sans-serif;color:var(--soft);margin-top:1px}
+.rs .big svg{width:30px;height:30px;flex:none;color:var(--wine)}
+.rs .big[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fbeed3}
+.rs .big[aria-pressed=true] small,.rs .big[aria-pressed=true] svg{color:#f0d9b0}
+.rs .big .tick{margin-left:auto;width:22px;height:22px;flex:none;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1;color:transparent}
+.rs .big[aria-pressed=true] .tick{background:#fbeed3;border-color:#fbeed3;color:var(--wine)}
+.rs .go{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:18px;padding:8px 16px;border:0;background:var(--wine);color:#fbeed3;font:500 17px/1.2 Jost,sans-serif;text-align:center;cursor:pointer;position:relative}
+.rs .go:disabled{opacity:.65}
+.rs .plain{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:var(--wine);font:500 15px/1.3 Jost,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.rs button:focus-visible,.rs a:focus-visible,.rs label:focus-within{outline:3px solid var(--gold);outline-offset:3px}
+.rs .fld{display:block;font-size:15px;color:var(--ink);margin-bottom:14px}
+.rs .fld input{display:block;width:100%;min-height:50px;margin-top:5px;padding:9px 14px;font:16px Jost,sans-serif;color:var(--ink);background:#fffaf3;border:1px solid var(--gold);border-radius:0}
+.rs .num{display:flex;align-items:center;justify-content:center;gap:22px;margin:6px 0 4px}
+.rs .num button{width:54px;height:54px;border:1px solid var(--wine);border-radius:50%;background:#fffaf3;color:var(--wine);font:400 28px/1 Jost,sans-serif;padding:0;cursor:pointer}
+.rs .num button:disabled{opacity:.35}
+.rs .num output{min-width:56px;text-align:center;font:500 40px/1 Jost,sans-serif;color:var(--wine)}
+.rs .numcap{text-align:center;color:var(--soft);margin:0}
+.rs .names2{margin-top:22px}
+.rs .sum{margin:0;border:1px solid rgba(168,131,74,.5);background:#fffaf3;padding:4px 16px}
+.rs .sum div{padding:9px 0;border-top:1px solid rgba(168,131,74,.3)}
+.rs .sum div:first-child{border-top:0}
+.rs .sum dt{font-size:14px;color:var(--soft)}
+.rs .sum dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.rs .bad{color:#9b2433;font-size:15px;font-weight:500;margin:12px 0 0}
+.rs .bad:empty{display:none}
+.rs .bad a{color:inherit}
+.rs .okk{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:#2f7a4b;color:#fff;display:grid;place-items:center}
+.rs .okk svg{width:34px;height:34px}
+.rs .done{text-align:center}
+.rs .done p{margin:0 0 8px}
+.rs .idc{margin-top:28px;border:1.5px solid var(--gold);background:#fffaf3;padding:20px 18px}
+.rs .idc h3{font-size:23px;margin-bottom:10px}
+.rs .idc p{margin:0 0 12px}
+.rs .idc .fine{font-size:14px;color:var(--soft);margin:14px 0 0}
+.rs .idc .good{color:#2f7a4b;font-weight:500}
+.rs .file{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.rs .barr{height:10px;background:var(--paper2);margin-top:14px}
+.rs .barr i{display:block;height:100%;width:0;background:var(--wine);transition:width .3s}
+
+/* ---------- RSVP and photos as their own coloured sections ---------- */
+section.band{padding:40px 34px 46px}
+section.band .bic{display:block;width:46px;height:46px;margin:0 auto 12px;color:var(--gold)}
+section.band-rsvp{background:#f0dbd2;border-block:1px solid rgba(168,131,74,.6)}
+section.band-rsvp .bic{color:var(--wine)}
+section.band-rsvp .sub,section.band-rsvp .rs .top,section.band-rsvp .rs .hint2{color:#5c434a}
+section.band-photos{background:var(--wine);color:#f6e6c6}
+section.band-photos h2{color:#f6e6c6}
+section.band-photos .bic{color:var(--gold2)}
+section.band-photos .sub,section.band-photos form>label:not(.btn),section.band-photos .note{color:#ecd3b8}
+section.band-photos .btn{border-color:var(--gold2);color:#f6e6c6}
+section.band-photos .btn:hover,section.band-photos .btn:focus-visible,section.band-photos .btn.solid{background:#f6e6c6;color:var(--wine)}
+section.band-photos .groups .g{color:var(--ink)}
+section.band-photos .err{color:#ffc9c4}
+section.band-photos .prog{background:rgba(255,255,255,.2)}
+section.band-photos .prog i{background:var(--gold2)}
+section.band+footer{padding-top:44px}
+
+/* ---------- "Scroll down" arrow: only if nobody has scrolled 3 s after opening ---------- */
+.sdown{position:fixed;z-index:14;left:50%;bottom:18px;transform:translate(-50%,16px);display:flex;align-items:center;gap:9px;min-height:46px;padding:0 20px;border:1px solid rgba(216,189,134,.6);border-radius:23px;background:rgba(61,14,28,.92);color:#f3d8a8;font:500 15px/1 Jost,sans-serif;white-space:nowrap;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .5s,transform .5s,visibility 0s .5s}
+.sdown.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .5s,transform .5s}
+.sdown svg{width:18px;height:18px;animation:sdown 1.3s ease-in-out infinite}
+.sdown:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+@keyframes sdown{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
 </style>
+<meta name="robots" content="noindex">
 </head>
 <body class="locked">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -209,32 +284,18 @@ footer p{margin:6px 0 0;color:var(--soft);font:500 18px/1.4 "Cormorant Garamond"
     <div class="events" id="events"></div>
   </section>
 
-  <section style="padding-top:8px">
+  <section class="band band-rsvp">
+    <svg class="bic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13h38v26H5z"/><path d="M5 13l19 15 19-15"/><path d="M24 25c-4-3-6-5-6-7.500a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 2.500-2 4.500-6 7.500z" fill="#f0dbd2"/></svg>
     <h2>Kindly RSVP</h2>
     <p class="sub">Kindly confirm by <b class="nw">15 January 2027</b></p>
-    <form id="rsvp" novalidate>
-      <label>Your name<input type="text" id="rname" autocomplete="name" placeholder="Full name"></label>
-      <label id="rphoneRow" hidden>Your phone number<input type="tel" id="rphone" autocomplete="tel" inputmode="tel" placeholder="10-digit mobile number"></label>
-      <div class="att" role="radiogroup" aria-label="Will you attend">
-        <label><input type="radio" name="att" id="att-yes" value="yes" checked><span>Joyfully yes</span></label>
-        <label><input type="radio" name="att" id="att-no" value="no"><span>Sadly no</span></label>
-      </div>
-      <label>Number of guests (including you)
-        <div class="step"><button type="button" id="minus" aria-label="Fewer guests">−</button><output id="guests">2</output><button type="button" id="plus" aria-label="More guests">+</button></div>
-      </label>
-      <div><div style="font-size:14px;color:var(--soft);margin-bottom:6px">Joining us for</div><div class="checks" id="checks"></div></div>
-      <label>A note for the couple (optional)<textarea id="rnote" placeholder="Your blessings"></textarea></label>
-      <a class="btn solid" id="send" href="#" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>
-        Send RSVP on WhatsApp</a>
-      <p class="note" id="rnote2">Or message us on WhatsApp at <span class="nw">+91 86994 46976</span></p>
-      <p class="err" id="rerr" role="alert"></p>
-      <button type="submit" class="btn solid" id="rsubmit" hidden>Send RSVP</button>
-    </form>
-    <div class="thanks" id="rthanks" hidden>
-      <h3>Thank you!</h3>
-      <p id="rthanksText"></p>
-      <a class="btn" id="rwa" href="#" target="_blank" rel="noopener">Also tell us on WhatsApp</a>
+    <div class="rs" id="rs">
+      <div class="top"><button type="button" class="back" id="rsBack">Back</button><span id="rsNo"></span></div>
+      <form id="rsForm" novalidate>
+        <div id="rsBody"></div>
+        <p class="bad" id="rsBad" role="alert"></p>
+        <button type="submit" class="go" id="rsGo">Next</button>
+      </form>
+      <div id="rsDone" hidden></div>
     </div>
   </section>
 
@@ -247,6 +308,7 @@ footer p{margin:6px 0 0;color:var(--soft);font:500 18px/1.4 "Cormorant Garamond"
     <p>The Goyal &amp; Sunal families</p>
   </footer>
 </main>
+<button type="button" class="sdown" id="sdown">Scroll down <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5 13l7 7 7-7"/></svg></button>
 
 <script>
 {
@@ -267,9 +329,6 @@ document.getElementById('events').innerHTML = EVENTS.map((e, i) => `
     ${e.venue ? `<div class="where">${esc(e.venue)}<br>${esc(e.city)}</div>` : '<div class="where"></div>'}
     ${e.map ? `<a class="btn" href="${esc(e.map)}" target="_blank" rel="noopener">${pin} Get directions</a>` : ''}
   </article>`).join('');
-
-document.getElementById('checks').innerHTML = EVENTS.map((e, i) =>
-  `<label><input type="checkbox" id="ev-${i}" checked> ${esc(e.name)}</label>`).join('');
 
 /* countdown */
 const cEl = document.getElementById('count');
@@ -340,68 +399,275 @@ sc.addEventListener('pointerup', () => { down = false; check(); });
 sc.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { done = true; heart.classList.add('done'); } });
 sc.tabIndex = 0;
 
-/* rsvp */
-let guests = 2;
-const gOut = document.getElementById('guests'), send = document.getElementById('send'), n2 = document.getElementById('rnote2');
-const build = () => {
-  const name = document.getElementById('rname').value.trim();
-  const yes = document.getElementById('att-yes').checked;
-  const evs = EVENTS.filter((e, i) => document.getElementById('ev-' + i).checked).map(e => e.name);
-  const note = document.getElementById('rnote').value.trim();
-  let msg = `RSVP for Abhi & Manika's wedding\nName: ${name || '-'}\n`;
-  msg += yes ? `Attending: Yes, ${guests} guest${guests > 1 ? 's' : ''}\nEvents: ${evs.join(', ') || '-'}` : 'Attending: Sadly no';
-  if (note) msg += `\nNote: ${note}`;
-  send.href = RSVP_NUMBER ? `https://wa.me/${RSVP_NUMBER}?text=${encodeURIComponent(msg)}` : '#';
-  send.target = RSVP_NUMBER ? '_blank' : '';
+/* ---------- step-by-step RSVP ---------- */
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbyX82HuVmXUcG4OU1btgcnyE2x76p-GZqQ-GmSmEwWwCtZ0iErrD_tmYvIlaZu_gLFn/exec";
+const FAMILY = false;           /* true: family invite (names, travel, Aadhaar) */
+const TEST = false;               /* true on the test links: names are saved with "TEST" in front */
+const $ = id => document.getElementById(id);
+const waLink = (msg) => `https://wa.me/${RSVP_NUMBER}?text=${encodeURIComponent(msg)}`;
+const post = async (d) => {
+  const r = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(d) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'failed');
+  return j;
 };
-const setG = v => { guests = Math.min(12, Math.max(1, v)); gOut.textContent = guests; build(); };
-document.getElementById('minus').addEventListener('click', () => setG(guests - 1));
-document.getElementById('plus').addEventListener('click', () => setG(guests + 1));
-document.getElementById('rsvp').addEventListener('input', build);
-/* invites with a Google sheet: the form saves there, WhatsApp becomes optional afterwards */
-const GUEST_ENDPOINT = "https://script.google.com/macros/s/AKfycbyX82HuVmXUcG4OU1btgcnyE2x76p-GZqQ-GmSmEwWwCtZ0iErrD_tmYvIlaZu_gLFn/exec";
-document.getElementById('rsvp').addEventListener('submit', async e => {
-  e.preventDefault();
-  if (!GUEST_ENDPOINT) return;
-  const err = document.getElementById('rerr'), btn = document.getElementById('rsubmit');
-  err.textContent = '';
-  const name = document.getElementById('rname').value.trim();
-  const phone = document.getElementById('rphone').value.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
-  const yes = document.getElementById('att-yes').checked;
-  const events = EVENTS.filter((ev, i) => document.getElementById('ev-' + i).checked).map(ev => ev.name.toLowerCase());
-  if (!name) { err.textContent = 'Please write your name.'; document.getElementById('rname').focus(); return; }
-  if (phone.length < 10) { err.textContent = 'Please add a 10-digit phone number.'; document.getElementById('rphone').focus(); return; }
-  if (yes && !events.length) { err.textContent = 'Please pick at least one function.'; return; }
-  btn.disabled = true; btn.textContent = 'Sending…';
+const readB64 = f => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(f); });
+const extOf = f => ((f.name || '').split('.').pop() || 'jpg').toLowerCase();
+const bar = (el, f) => { el.querySelector('i').style.width = Math.round(f * 100) + '%'; };
+/* make big images smaller before sending; PDFs and odd formats go as they are */
+const shrink = async (f, max, q) => {
+  const raw = async () => ({ mime: f.type || 'image/jpeg', ext: extOf(f), data: await readB64(f) });
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return raw();
   try {
-    const r = await fetch(GUEST_ENDPOINT, { method: 'POST', body: JSON.stringify({ action: 'guest', name, phone, coming: yes, guests, events,
-      note: document.getElementById('rnote').value.trim() }) });
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.error);
-    build();
-    document.getElementById('rwa').href = send.href;
-    document.getElementById('rsvp').hidden = true;
-    const t = document.getElementById('rthanks');
-    document.getElementById('rthanksText').textContent = yes
-      ? `We have your RSVP for ${guests === 1 ? 'you' : guests + ' guests'}. See you there, ${name.split(' ')[0]}!`
-      : `We'll miss you, ${name.split(' ')[0]}. Thank you for letting us know.`;
-    t.hidden = false;
-    t.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    burst(30);
-  } catch (e2) {
-    btn.disabled = false; btn.textContent = 'Send RSVP';
-    err.innerHTML = 'Could not send. Please check your internet and try again, or use WhatsApp below.';
-    send.hidden = false;
+    const bmp = await createImageBitmap(f);
+    const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    if (s === 1 && f.size < 4e6) return raw();
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+    return { mime: 'image/jpeg', ext: 'jpg', data: await readB64(blob) };
+  } catch (e) { return raw(); }
+};
+
+const KEY = 'am-rsvp-' + location.pathname.replace(/index\.html$/, '');
+const keyOf = e => e.key || e.name.toLowerCase();
+const shortN = n => n.replace(/ Evening$/, '');
+const KEYS = EVENTS.map(keyOf);
+const allWord = EVENTS.length === 2 ? 'Both functions' : 'All functions';
+const ic = {
+  bus: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="7" width="28" height="23" rx="3"/><path d="M6 19h28M20 7v12M10 25h3M27 25h3"/><path d="M10 30v4h4v-4M26 30v4h4v-4"/></svg>',
+  car: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 28v-7l5-2 4-8h13l6 8 4 2v7z"/><path d="M10 19h22M20 11v8"/><circle cx="12" cy="28" r="4" fill="#fffaf3"/><circle cx="29" cy="28" r="4" fill="#fffaf3"/></svg>',
+  other: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="5" width="20" height="24" rx="4"/><path d="M10 18h20M14 24h2M24 24h2M14 29l-4 6M26 29l4 6M12 33h16"/></svg>'
+};
+const tickSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>';
+
+const fresh = () => ({ yes: null, name: '', phone: '', n: 1, names: [], ev: [], travel: '', other: '' });
+let S = fresh(), at0 = 0, sending = false, finding = false;   /* finding: "Already replied? Send Aadhaar" */
+const steps = () => FAMILY ? ['come', 'who', 'count', 'func', 'travel', 'check'] : ['come', 'who', 'count', 'func', 'check'];
+const personName = i => i === 0 ? S.name : (S.names[i] || '').trim();
+const ppl = n => n + (n === 1 ? ' person' : ' people');
+const evText = list => list.length === KEYS.length ? allWord : EVENTS.filter(e => list.includes(keyOf(e))).map(e => shortN(e.name)).join(', ');
+const travelText = () => S.travel === 'Other' ? (S.other.trim() || 'Other') : S.travel;
+const summary = () => {
+  let m = `RSVP for Abhi & Manika's wedding\nName: ${S.name || '-'}\n`;
+  m += `Coming: ${ppl(S.n)}\n`;
+  m += 'Functions: ' + evText(S.ev);
+  return m + (FAMILY ? '\nTravel: ' + travelText() : '');
+};
+const pressed = (b) => `aria-pressed="${b ? 'true' : 'false'}"`;
+
+const VIEW = {
+  come: () => `<h3 tabindex="-1">Will you come to the wedding?</h3><div class="stack">
+    <button type="button" class="big" data-yes="1" ${pressed(S.yes === true)}>Yes, we are coming<span class="tick">✓</span></button>
+    <button type="button" class="big" data-yes="0" ${pressed(S.yes === false)}>Sorry, we can't come<span class="tick">✓</span></button></div>
+    ${FAMILY ? '<button type="button" class="plain" data-find="1">Already replied? Send Aadhaar</button>' : ''}`,
+  find: () => `<h3 tabindex="-1">Send Aadhaar</h3>
+    <p class="hint2">Write the phone number you gave when you replied.</p>
+    <label class="fld">Phone number<input type="tel" id="fPhone" autocomplete="tel" inputmode="numeric" value="${esc(S.phone)}"></label>`,
+  who: () => `<h3 tabindex="-1">Your name and phone</h3>
+    <label class="fld">Your name<input type="text" id="fName" autocomplete="name" value="${esc(S.name)}"></label>
+    <label class="fld">Your phone number<input type="tel" id="fPhone" autocomplete="tel" inputmode="numeric" value="${esc(S.phone)}"></label>`,
+  count: () => `<h3 tabindex="-1">How many people are coming?</h3>
+    <div class="num"><button type="button" data-d="-1" aria-label="One less" ${S.n <= 1 ? 'disabled' : ''}>−</button><output aria-live="polite">${S.n}</output><button type="button" data-d="1" aria-label="One more" ${S.n >= 20 ? 'disabled' : ''}>+</button></div>
+    <p class="numcap">Count yourself also</p>
+    ${FAMILY && S.n > 1 ? `<div class="names2"><p class="hint2" style="margin-top:0">Names of the others. You can leave these empty.</p>${Array.from({ length: S.n - 1 }, (_, i) =>
+      `<label class="fld">Person ${i + 2}<input type="text" data-nm="${i + 1}" autocomplete="off" value="${esc(S.names[i + 1] || '')}"></label>`).join('')}</div>` : ''}`,
+  func: () => `<h3 tabindex="-1">Which functions will you attend?</h3><div class="stack">
+    <button type="button" class="big" data-all="1" ${pressed(S.ev.length === KEYS.length)}>${allWord}<span class="tick">✓</span></button>
+    ${EVENTS.map(e => `<button type="button" class="big" data-ev="${esc(keyOf(e))}" ${pressed(S.ev.includes(keyOf(e)))}><span>${esc(shortN(e.name))}<small>${esc(e.date.replace(/ 2027$/, ''))}</small></span><span class="tick">✓</span></button>`).join('')}</div>`,
+  travel: () => `<h3 tabindex="-1">How will you travel?</h3><div class="stack">
+    ${[['Bus', ic.bus], ['Own car', ic.car], ['Other', ic.other]].map(([t, s]) => `<button type="button" class="big" data-tr="${t}" ${pressed(S.travel === t)}>${s}<span>${t}${t === 'Other' ? '<small>Train, flight or taxi</small>' : ''}</span><span class="tick">✓</span></button>`).join('')}</div>
+    ${S.travel === 'Other' ? `<label class="fld" style="margin-top:16px">How?<input type="text" id="fOther" placeholder="Train, flight or taxi" value="${esc(S.other)}"></label>` : ''}`,
+  check: () => `<h3 tabindex="-1">Is this correct?</h3><dl class="sum">
+    <div><dt>Name</dt><dd>${esc(S.name)}</dd></div><div><dt>Phone</dt><dd>${esc(S.phone)}</dd></div>
+    <div><dt>Coming</dt><dd>${ppl(S.n)}</dd></div>
+    <div><dt>Functions</dt><dd>${esc(evText(S.ev))}</dd></div>
+    ${FAMILY ? `<div><dt>Travel</dt><dd>${esc(travelText())}</dd></div>` : ''}</dl>`
+};
+const cur = () => finding ? 'find' : steps()[at0];
+const phone10 = () => S.phone.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+const draw = (move) => {
+  const st = steps(), k = cur();
+  $('rsBody').innerHTML = VIEW[k]();
+  $('rsBad').textContent = '';
+  $('rsBack').style.visibility = at0 || finding ? 'visible' : 'hidden';
+  $('rsNo').textContent = S.yes === null || finding ? '' : `Step ${at0 + 1} of ${st.length}`;
+  $('rsGo').hidden = k === 'come' && S.yes === null;
+  $('rsGo').textContent = k === 'check' ? 'Yes, send it' : 'Next';
+  if (move) {
+    $('rsBody').querySelector('h3').focus({ preventScroll: true });
+    $('rs').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   }
+};
+const bad = (m, el) => { $('rsBad').textContent = m; if (el) el.focus(); return false; };
+const ok = () => {
+  const k = cur();
+  if (k === 'who') {
+    S.name = S.name.trim();
+    if (!S.name) return bad('Please write your name.', $('fName'));
+  }
+  if (k === 'who' || k === 'find') {
+    if (phone10().length < 10) return bad('Please write your 10-digit phone number.', $('fPhone'));
+    S.phone = phone10();
+  }
+  if (k === 'func' && !S.ev.length) return bad('Please tap at least one function.');
+  if (k === 'travel' && !S.travel) return bad('Please tap how you will travel.');
+  return true;
+};
+$('rsBack').addEventListener('click', () => { if (sending) return; if (finding) { finding = false; draw(true); } else if (at0) { at0--; draw(true); } });
+$('rsBody').addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'fName') S.name = t.value;
+  if (t.id === 'fPhone') S.phone = t.value;
+  if (t.id === 'fOther') S.other = t.value;
+  if (t.dataset.nm) S.names[+t.dataset.nm] = t.value;
 });
-if (GUEST_ENDPOINT) {
-  document.getElementById('rphoneRow').hidden = false;
-  document.getElementById('rsubmit').hidden = false;
-  send.hidden = true;
-  n2.hidden = true;
+const flip = (list, k) => list.includes(k) ? list.filter(x => x !== k) : [...list, k];
+$('rsBody').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || sending) return;
+  const d = b.dataset;
+  if (d.yes === '0') return showSorry();   /* not coming: nothing to fill, nothing is saved */
+  if (d.yes) { S.yes = true; at0 = 1; return draw(true); }
+  if (d.find) { finding = true; return draw(true); }
+  if (d.d) S.n = Math.min(20, Math.max(1, S.n + +d.d));
+  if (d.all) S.ev = S.ev.length === KEYS.length ? [] : [...KEYS];
+  if (d.ev) S.ev = flip(S.ev, d.ev);
+  if (d.tr) S.travel = d.tr;
+  const sel = Object.entries(d).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
+  draw(false);
+  const again = $('rsBody').querySelector('button' + sel); if (again) again.focus({ preventScroll: true });
+});
+$('rsForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (sending || (S.yes === null && !finding) || !ok()) return;
+  if (finding) return findFamily();
+  if (cur() !== 'check') { at0++; return draw(true); }
+  sending = true; $('rsGo').disabled = true; $('rsGo').textContent = 'Sending…'; $('rsBad').textContent = '';
+  const tag = n => (TEST ? 'TEST ' : '') + n;
+  try {
+    let famId = '';
+    if (FAMILY) {
+      const people = Array.from({ length: S.yes ? S.n : 1 }, (_, i) => ({ name: tag(i === 0 ? S.name : personName(i) || `${S.name} - person ${i + 1}`),
+        ev: Object.fromEntries(KEYS.map(k => [k, S.yes && S.ev.includes(k)])) }));
+      famId = (await post({ action: 'rsvp', coming: S.yes, phone: S.phone, travel: S.yes ? (S.travel === 'Other' ? 'Other: ' + (S.other.trim() || '-') : S.travel) : '', travelCount: people.length, note: '', people })).familyId;
+    } else await post({ action: 'guest', name: tag(S.name), phone: S.phone, coming: S.yes, guests: S.n, events: S.ev, note: '' });
+    const rec = { famId, yes: S.yes, name: S.name, n: S.n, text: S.yes ? `${ppl(S.n)}, ${evText(S.ev).toLowerCase()}${FAMILY ? ', ' + ({ Bus: 'by bus', 'Own car': 'by own car' }[S.travel] || 'by ' + (S.other.trim() || 'other transport')) : ''}` : '', ids: 0 };
+    try { localStorage.setItem(KEY, JSON.stringify(rec)); localStorage.setItem('am-name', S.name); } catch (e2) {}
+    if ($('pname') && !$('pname').value) $('pname').value = S.name;
+    showDone(rec, true);
+  } catch (e2) {
+    $('rsBad').innerHTML = `Could not send. Please check your internet and tap again, or <a href="${esc(waLink(summary()))}" target="_blank" rel="noopener">send it on WhatsApp</a>.`;
+    $('rsGo').textContent = 'Try again';
+  }
+  sending = false; $('rsGo').disabled = false;
+});
+
+function showSorry() {
+  $('rsForm').hidden = true; $('rs').querySelector('.top').hidden = true;
+  const box = $('rsDone'); box.hidden = false;
+  box.innerHTML = `<div class="done"><h3 tabindex="-1">We will miss you!</h3><p>Thank you for letting us know. Your blessings mean a lot to us.</p></div>
+    <button type="button" class="plain" id="rsUndo">Change my answer</button>`;
+  $('rsUndo').addEventListener('click', () => { S.yes = null; box.hidden = true; $('rsForm').hidden = false; $('rs').querySelector('.top').hidden = false; draw(true); });
+  box.querySelector('h3').focus({ preventScroll: true });
 }
-send.addEventListener('click', e => { if (!RSVP_NUMBER) { e.preventDefault(); n2.textContent = 'RSVP number will be added soon.'; } });
-build();
+
+/* "Already replied? Send Aadhaar": the script finds the family by phone number, so any phone works */
+async function findFamily() {
+  sending = true; $('rsGo').disabled = true; $('rsGo').textContent = 'Checking…'; $('rsBad').textContent = '';
+  try {
+    const r = await post({ action: 'find', phone: S.phone });
+    if (r.found) {
+      const rec = { famId: r.familyId, yes: true, name: r.name.replace(/^TEST /, ''), text: '', ids: r.ids };
+      try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch (e) {}
+      finding = false;
+      showDone(rec, true, true);
+    } else bad('We could not find this number. Please check it, or go back and send your reply first.', $('fPhone'));
+  } catch (e) { bad('Something went wrong. Please check your internet and tap Next again.'); }
+  sending = false; $('rsGo').disabled = false; $('rsGo').textContent = 'Next';
+}
+
+/* saved screen; also shown when the guest opens the link again later on the same phone */
+function showDone(rec, justNow, quiet) {
+  $('rsForm').hidden = true; $('rs').querySelector('.top').hidden = true;
+  const box = $('rsDone'); box.hidden = false;
+  const first = esc(rec.name.split(' ')[0]);
+  box.innerHTML = `<div class="done"><div class="okk">${tickSvg}</div><h3 tabindex="-1">Thank you, ${first}!</h3>
+    <p>We have your reply${rec.text ? `:<br><b>${esc(rec.text)}</b>` : '.'}</p></div>
+    ${rec.yes && rec.famId ? `<div class="idc"><h3>Aadhaar for the hotel</h3>
+      <p id="idMsg"></p>
+      <label class="go" style="margin-top:6px"><span id="idBtn"></span><input type="file" class="file" id="idFiles" accept="image/*,application/pdf" multiple></label>
+      <button type="button" class="plain" id="idLater">I will send it later</button>
+      <div class="barr" id="idBar" hidden><i></i></div><p class="bad" id="idBad" role="alert"></p>
+      <p class="fine">Used only for the hotel booking and deleted after the wedding.</p></div>` : ''}
+    <button type="button" class="plain" id="rsNew">Fill for another family</button>`;
+  $('rsNew').addEventListener('click', () => {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    S = fresh(); at0 = 0; finding = false; box.hidden = true; $('rsForm').hidden = false; $('rs').querySelector('.top').hidden = false; draw(true);
+  });
+  if ($('idFiles')) idCard(rec);
+  if (justNow) { box.querySelector('h3').focus({ preventScroll: true }); $('rs').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); if (!quiet) burst(30); }
+}
+function idCard(rec) {
+  let left = [];
+  const msg = (t, good) => { $('idMsg').textContent = t; $('idMsg').className = good ? 'good' : ''; };
+  const idle = () => {
+    msg(rec.ids ? `${rec.ids} ${rec.ids === 1 ? 'file' : 'files'} received. If anyone is left, add theirs now or later.` : `Please add the Aadhaar of everyone who is coming, preferably from the DigiLocker app. Not with you now? No problem, you can send it later.`, rec.ids);
+    $('idBtn').textContent = left.length ? 'Try again' : rec.ids ? 'Add more' : 'Add Aadhaar';
+    $('idFiles').hidden = false; $('idFiles').disabled = false;
+    $('idLater').hidden = rec.ids > 0; $('idBar').hidden = true;
+  };
+  const run = async () => {
+    const total = left.length; let sent = 0;
+    $('idBad').textContent = ''; $('idFiles').disabled = true; $('idLater').hidden = true; $('idBar').hidden = false; bar($('idBar'), .05);
+    try {
+      while (left.length) {
+        $('idBtn').textContent = `Sending ${sent + 1} of ${total}…`;
+        await post({ action: 'id', familyId: rec.famId, person: -1, personName: 'Family', ...await shrink(left[0], 2200, .85) });
+        left.shift(); sent++; rec.ids++; bar($('idBar'), sent / total);
+        try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch (e) {}
+      }
+      idle();
+    } catch (e) {
+      idle();
+      $('idBad').textContent = 'Could not send. Please check your internet and tap Try again.';
+    }
+  };
+  $('idFiles').addEventListener('click', e => { if (left.length) { e.preventDefault(); run(); } });
+  $('idFiles').addEventListener('change', e => {
+    const fs = [...e.target.files]; e.target.value = '';
+    if (!fs.length) return;
+    if (fs.some(f => !/^(image\/|application\/pdf)/.test(f.type))) { $('idBad').textContent = 'Please choose a photo or a PDF.'; return; }
+    if (fs.some(f => f.size > 15e6)) { $('idBad').textContent = 'That file is too big. Please choose a smaller photo or PDF.'; return; }
+    left = fs; run();
+  });
+  $('idLater').addEventListener('click', () => {
+    msg('No problem. Open this same link again any time and add it here.', true);
+    $('idLater').hidden = true;
+  });
+  idle();
+}
+draw(false);
+/* .../#aadhaar is a reminder link: skips the envelope and opens the Aadhaar part */
+if (FAMILY && location.hash === '#aadhaar') {
+  finding = true; draw(false);
+  document.getElementById('cover').style.display = 'none'; document.body.classList.remove('locked');
+  addEventListener('load', () => setTimeout(() => $('rs').scrollIntoView({ block: 'start' }), 100));
+}
+try { const rec = JSON.parse(localStorage.getItem(KEY) || 'null'); if (rec && rec.yes) showDone(rec, false); } catch (e) {}
+
+/* "Scroll down" arrow: shows 3 s after the envelope opens, goes away for good on the first scroll */
+{
+  const sd = $('sdown');
+  let wait = 0;
+  const seen = () => { if (scrollY < 40) return; clearTimeout(wait); sd.classList.remove('on'); removeEventListener('scroll', seen); };
+  $('seal').addEventListener('click', () => {
+    if (wait) return;
+    addEventListener('scroll', seen, { passive: true });
+    wait = setTimeout(() => { if (scrollY < 40) sd.classList.add('on'); }, 3700);   /* 0.7 s envelope + 3 s */
+  });
+  sd.addEventListener('click', () => scrollBy({ top: innerHeight * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+}
 }
 </script>
 <button id="music" class="music" hidden aria-label="Mute music" aria-pressed="false">
