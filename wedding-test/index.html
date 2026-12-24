@@ -416,14 +416,13 @@ const tickSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 
 const fresh = () => ({ yes: null, name: '', phone: '', n: 1, names: [], ev: [], travel: '', other: '' });
 let S = fresh(), at0 = 0, sending = false, finding = false;   /* finding: "Already replied? Send Aadhaar" */
-const steps = () => S.yes === false ? ['come', 'who', 'check'] : FAMILY ? ['come', 'who', 'count', 'func', 'travel', 'check'] : ['come', 'who', 'count', 'func', 'check'];
+const steps = () => FAMILY ? ['come', 'who', 'count', 'func', 'travel', 'check'] : ['come', 'who', 'count', 'func', 'check'];
 const personName = i => i === 0 ? S.name : (S.names[i] || '').trim();
 const ppl = n => n + (n === 1 ? ' person' : ' people');
 const evText = list => list.length === KEYS.length ? allWord : EVENTS.filter(e => list.includes(keyOf(e))).map(e => shortN(e.name)).join(', ');
 const travelText = () => S.travel === 'Other' ? (S.other.trim() || 'Other') : S.travel;
 const summary = () => {
   let m = `RSVP for Abhi & Manika's wedding\nName: ${S.name || '-'}\n`;
-  if (S.yes === false) return m + "Sorry, can't come";
   m += `Coming: ${ppl(S.n)}\n`;
   m += 'Functions: ' + evText(S.ev);
   return m + (FAMILY ? '\nTravel: ' + travelText() : '');
@@ -454,9 +453,9 @@ const VIEW = {
     ${S.travel === 'Other' ? `<label class="fld" style="margin-top:16px">How?<input type="text" id="fOther" placeholder="Train, flight or taxi" value="${esc(S.other)}"></label>` : ''}`,
   check: () => `<h3 tabindex="-1">Is this correct?</h3><dl class="sum">
     <div><dt>Name</dt><dd>${esc(S.name)}</dd></div><div><dt>Phone</dt><dd>${esc(S.phone)}</dd></div>
-    ${S.yes === false ? "<div><dt>Coming</dt><dd>Sorry, can't come</dd></div>" : `<div><dt>Coming</dt><dd>${ppl(S.n)}</dd></div>
+    <div><dt>Coming</dt><dd>${ppl(S.n)}</dd></div>
     <div><dt>Functions</dt><dd>${esc(evText(S.ev))}</dd></div>
-    ${FAMILY ? `<div><dt>Travel</dt><dd>${esc(travelText())}</dd></div>` : ''}`}</dl>`
+    ${FAMILY ? `<div><dt>Travel</dt><dd>${esc(travelText())}</dd></div>` : ''}</dl>`
 };
 const cur = () => finding ? 'find' : steps()[at0];
 const phone10 = () => S.phone.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
@@ -500,7 +499,8 @@ const flip = (list, k) => list.includes(k) ? list.filter(x => x !== k) : [...lis
 $('rsBody').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || sending) return;
   const d = b.dataset;
-  if (d.yes) { S.yes = d.yes === '1'; at0 = 1; return draw(true); }
+  if (d.yes === '0') return showSorry();   /* not coming: nothing to fill, nothing is saved */
+  if (d.yes) { S.yes = true; at0 = 1; return draw(true); }
   if (d.find) { finding = true; return draw(true); }
   if (d.d) S.n = Math.min(20, Math.max(1, S.n + +d.d));
   if (d.all) S.ev = S.ev.length === KEYS.length ? [] : [...KEYS];
@@ -535,6 +535,15 @@ $('rsForm').addEventListener('submit', async e => {
   sending = false; $('rsGo').disabled = false;
 });
 
+function showSorry() {
+  $('rsForm').hidden = true; $('rs').querySelector('.top').hidden = true;
+  const box = $('rsDone'); box.hidden = false;
+  box.innerHTML = `<div class="done"><h3 tabindex="-1">We will miss you!</h3><p>Thank you for letting us know. Your blessings mean a lot to us.</p></div>
+    <button type="button" class="plain" id="rsUndo">Change my answer</button>`;
+  $('rsUndo').addEventListener('click', () => { S.yes = null; box.hidden = true; $('rsForm').hidden = false; $('rs').querySelector('.top').hidden = false; draw(true); });
+  box.querySelector('h3').focus({ preventScroll: true });
+}
+
 /* "Already replied? Send Aadhaar": the script finds the family by phone number, so any phone works */
 async function findFamily() {
   sending = true; $('rsGo').disabled = true; $('rsGo').textContent = 'Checking…'; $('rsBad').textContent = '';
@@ -556,7 +565,7 @@ function showDone(rec, justNow, quiet) {
   const box = $('rsDone'); box.hidden = false;
   const first = esc(rec.name.split(' ')[0]);
   box.innerHTML = `<div class="done"><div class="okk">${tickSvg}</div><h3 tabindex="-1">Thank you, ${first}!</h3>
-    ${rec.yes ? `<p>We have your reply${rec.text ? `:<br><b>${esc(rec.text)}</b>` : '.'}</p>` : '<p>We have your reply. We will miss you.</p>'}</div>
+    <p>We have your reply${rec.text ? `:<br><b>${esc(rec.text)}</b>` : '.'}</p></div>
     ${rec.yes && rec.famId ? `<div class="idc"><h3>Aadhaar for the hotel</h3>
       <p id="idMsg"></p>
       <label class="go" style="margin-top:6px"><span id="idBtn"></span><input type="file" class="file" id="idFiles" accept="image/*,application/pdf" multiple></label>
@@ -617,7 +626,7 @@ if (FAMILY && location.hash === '#aadhaar') {
   document.getElementById('cover').style.display = 'none'; document.body.classList.remove('locked');
   addEventListener('load', () => setTimeout(() => $('rs').scrollIntoView({ block: 'start' }), 100));
 }
-try { const rec = JSON.parse(localStorage.getItem(KEY) || 'null'); if (rec) showDone(rec, false); } catch (e) {}
+try { const rec = JSON.parse(localStorage.getItem(KEY) || 'null'); if (rec && rec.yes) showDone(rec, false); } catch (e) {}
 }
 </script>
 <button id="music" class="music" hidden aria-label="Mute music" aria-pressed="false">
