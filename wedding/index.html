@@ -170,7 +170,6 @@ footer p{margin:6px 0 0;color:var(--soft);font:500 18px/1.4 "Cormorant Garamond"
 .rs .num button:disabled{opacity:.35}
 .rs .num output{min-width:56px;text-align:center;font:500 40px/1 Jost,sans-serif;color:var(--wine)}
 .rs .numcap{text-align:center;color:var(--soft);margin:0}
-.rs .names2{margin-top:22px}
 .rs .sum{margin:0;border:1px solid rgba(168,131,74,.5);background:#fffaf3;padding:4px 16px}
 .rs .sum div{padding:9px 0;border-top:1px solid rgba(168,131,74,.3)}
 .rs .sum div:first-child{border-top:0}
@@ -210,7 +209,7 @@ section.band-photos .prog{background:rgba(255,255,255,.2)}
 section.band-photos .prog i{background:var(--gold2)}
 section.band+footer{padding-top:44px}
 
-/* ---------- "Scroll down" arrow: only if nobody has scrolled 3 s after opening ---------- */
+/* ---------- "Scroll down" arrow: fallback when the slow auto-scroll cannot run ---------- */
 .sdown{position:fixed;z-index:14;left:50%;bottom:18px;transform:translate(-50%,16px);display:flex;align-items:center;gap:9px;min-height:46px;padding:0 20px;border:1px solid rgba(216,189,134,.6);border-radius:23px;background:rgba(61,14,28,.92);color:#f3d8a8;font:500 15px/1 Jost,sans-serif;white-space:nowrap;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .5s,transform .5s,visibility 0s .5s}
 .sdown.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .5s,transform .5s}
 .sdown svg{width:18px;height:18px;animation:sdown 1.3s ease-in-out infinite}
@@ -401,7 +400,7 @@ sc.tabIndex = 0;
 
 /* ---------- step-by-step RSVP ---------- */
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbyX82HuVmXUcG4OU1btgcnyE2x76p-GZqQ-GmSmEwWwCtZ0iErrD_tmYvIlaZu_gLFn/exec";
-const FAMILY = false;           /* true: family invite (names, travel, Aadhaar) */
+const FAMILY = false;           /* true: family invite (travel, Aadhaar) */
 const TEST = false;               /* true on the test links: names are saved with "TEST" in front */
 const $ = id => document.getElementById(id);
 const waLink = (msg) => `https://wa.me/${RSVP_NUMBER}?text=${encodeURIComponent(msg)}`;
@@ -442,10 +441,9 @@ const ic = {
 };
 const tickSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>';
 
-const fresh = () => ({ yes: null, name: '', phone: '', n: 1, names: [], ev: [], travel: '', other: '' });
+const fresh = () => ({ yes: null, name: '', phone: '', n: 1, ev: [], travel: '', other: '' });
 let S = fresh(), at0 = 0, sending = false, finding = false;   /* finding: "Already replied? Send Aadhaar" */
 const steps = () => FAMILY ? ['come', 'who', 'count', 'func', 'travel', 'check'] : ['come', 'who', 'count', 'func', 'check'];
-const personName = i => i === 0 ? S.name : (S.names[i] || '').trim();
 const ppl = n => n + (n === 1 ? ' person' : ' people');
 const evText = list => list.length === KEYS.length ? allWord : EVENTS.filter(e => list.includes(keyOf(e))).map(e => shortN(e.name)).join(', ');
 const travelText = () => S.travel === 'Other' ? (S.other.trim() || 'Other') : S.travel;
@@ -470,9 +468,7 @@ const VIEW = {
     <label class="fld">Your phone number<input type="tel" id="fPhone" autocomplete="tel" inputmode="numeric" value="${esc(S.phone)}"></label>`,
   count: () => `<h3 tabindex="-1">How many people are coming?</h3>
     <div class="num"><button type="button" data-d="-1" aria-label="One less" ${S.n <= 1 ? 'disabled' : ''}>−</button><output aria-live="polite">${S.n}</output><button type="button" data-d="1" aria-label="One more" ${S.n >= 20 ? 'disabled' : ''}>+</button></div>
-    <p class="numcap">Count yourself also</p>
-    ${FAMILY && S.n > 1 ? `<div class="names2"><p class="hint2" style="margin-top:0">Names of the others. You can leave these empty.</p>${Array.from({ length: S.n - 1 }, (_, i) =>
-      `<label class="fld">Person ${i + 2}<input type="text" data-nm="${i + 1}" autocomplete="off" value="${esc(S.names[i + 1] || '')}"></label>`).join('')}</div>` : ''}`,
+    <p class="numcap">Count yourself also</p>`,
   func: () => `<h3 tabindex="-1">Which functions will you attend?</h3><div class="stack">
     <button type="button" class="big" data-all="1" ${pressed(S.ev.length === KEYS.length)}>${allWord}<span class="tick">✓</span></button>
     ${EVENTS.map(e => `<button type="button" class="big" data-ev="${esc(keyOf(e))}" ${pressed(S.ev.includes(keyOf(e)))}><span>${esc(shortN(e.name))}<small>${esc(e.date.replace(/ 2027$/, ''))}</small></span><span class="tick">✓</span></button>`).join('')}</div>`,
@@ -521,7 +517,6 @@ $('rsBody').addEventListener('input', e => {
   if (t.id === 'fName') S.name = t.value;
   if (t.id === 'fPhone') S.phone = t.value;
   if (t.id === 'fOther') S.other = t.value;
-  if (t.dataset.nm) S.names[+t.dataset.nm] = t.value;
 });
 const flip = (list, k) => list.includes(k) ? list.filter(x => x !== k) : [...list, k];
 $('rsBody').addEventListener('click', e => {
@@ -548,7 +543,7 @@ $('rsForm').addEventListener('submit', async e => {
   try {
     let famId = '';
     if (FAMILY) {
-      const people = Array.from({ length: S.yes ? S.n : 1 }, (_, i) => ({ name: tag(i === 0 ? S.name : personName(i) || `${S.name} - person ${i + 1}`),
+      const people = Array.from({ length: S.yes ? S.n : 1 }, (_, i) => ({ name: tag(i === 0 ? S.name : `${S.name} - person ${i + 1}`),
         ev: Object.fromEntries(KEYS.map(k => [k, S.yes && S.ev.includes(k)])) }));
       famId = (await post({ action: 'rsvp', coming: S.yes, phone: S.phone, travel: S.yes ? (S.travel === 'Other' ? 'Other: ' + (S.other.trim() || '-') : S.travel) : '', travelCount: people.length, note: '', people })).familyId;
     } else await post({ action: 'guest', name: tag(S.name), phone: S.phone, coming: S.yes, guests: S.n, events: S.ev, note: '' });
@@ -656,17 +651,46 @@ if (FAMILY && location.hash === '#aadhaar') {
 }
 try { const rec = JSON.parse(localStorage.getItem(KEY) || 'null'); if (rec && rec.yes) showDone(rec, false); } catch (e) {}
 
-/* "Scroll down" arrow: shows 3 s after the envelope opens, goes away for good on the first scroll */
+/* Opening: 4 s after the envelope opens the page glides down very slowly and stops at the functions.
+   Any touch, wheel or key stops it for good. If it cannot run, the "Scroll down" arrow shows instead. */
 {
-  const sd = $('sdown');
-  let wait = 0;
-  const seen = () => { if (scrollY < 40) return; clearTimeout(wait); sd.classList.remove('on'); removeEventListener('scroll', seen); };
+  const sd = $('sdown'), goal = $('events').closest('section');
+  let state = 'idle', wait = 0;   /* idle > waiting > gliding > over */
+  const seen = () => { if (scrollY >= 40) sd.classList.remove('on'); };
+  const arrow = () => { if (scrollY < 40) sd.classList.add('on'); };
+  const stop = (e) => {
+    if (state === 'over' || (e && e.target.closest && e.target.closest('#music'))) return;
+    const early = state === 'waiting';
+    state = 'over'; clearTimeout(wait);
+    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(t => removeEventListener(t, stop));
+    if (early) setTimeout(arrow, 3000);
+  };
+  const glide = () => {
+    if (scrollY >= 40) return stop();
+    state = 'gliding';
+    let y = scrollY, v = 0, last = 0;
+    const top = innerHeight / 9;   /* px per second: one screen in about 9 s */
+    const move = (t) => {
+      if (state !== 'gliding') return;
+      const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
+      const end = Math.min(goal.getBoundingClientRect().top + scrollY, document.documentElement.scrollHeight - innerHeight);
+      const left = end - y;
+      if (left < 1) { scrollTo(0, end); return stop(); }
+      v = Math.min(v + top * dt / 1.2, top, Math.max(8, left * 1.2));   /* soft start, soft stop */
+      y += v * dt; scrollTo(0, y);
+      requestAnimationFrame(move);
+    };
+    requestAnimationFrame(move);
+  };
   $('seal').addEventListener('click', () => {
-    if (wait) return;
+    if (state !== 'idle') return;
+    state = 'waiting';
     addEventListener('scroll', seen, { passive: true });
-    wait = setTimeout(() => { if (scrollY < 40) sd.classList.add('on'); }, 3700);   /* 0.7 s envelope + 3 s */
+    if (reduce) { state = 'over'; wait = setTimeout(arrow, 3700); return; }
+    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(t => addEventListener(t, stop, { passive: true }));
+    wait = setTimeout(glide, 4700);   /* 0.7 s envelope + 4 s */
   });
-  sd.addEventListener('click', () => scrollBy({ top: innerHeight * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+  sd.addEventListener('click', () => scrollBy({ top: innerHeight * .8, behavior: reduce ? 'auto' : 'smooth' }));
 }
 }
 </script>
