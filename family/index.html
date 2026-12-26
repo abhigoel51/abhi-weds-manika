@@ -665,10 +665,12 @@ function idCard(rec) {
   const run = async () => {
     const total = left.length; let sent = 0;
     $('idBad').textContent = ''; $('idFiles').disabled = true; $('idLater').hidden = true; $('idBar').hidden = false; bar($('idBar'), .05);
+    const net = () => msg(navigator.onLine === false ? 'No internet. We will carry on when it is back.' : 'Please keep this page open.');
+    sendingIds = true; awake(); net(); addEventListener('online', net); addEventListener('offline', net);
     try {
       while (left.length) {
         $('idBtn').textContent = `Sending ${sent + 1} of ${total}…`;
-        await post({ action: 'id', familyId: rec.famId, person: -1, personName: 'Family', ...await shrink(left[0], 2200, .85) });
+        await sendSafely({ action: 'id', familyId: rec.famId, person: -1, personName: 'Family', ...await shrink(left[0], 2200, .85) });
         left.shift(); sent++; rec.ids++; bar($('idBar'), sent / total);
         try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch (e) {}
       }
@@ -677,6 +679,8 @@ function idCard(rec) {
       idle();
       $('idBad').textContent = 'Could not send. Please check your internet and tap Try again.';
     }
+    removeEventListener('online', net); removeEventListener('offline', net);
+    sendingIds = false; if (lock && !sendingPhotos) { lock.release().catch(() => {}); lock = null; }
   };
   $('idFiles').addEventListener('click', e => { if (left.length) { e.preventDefault(); run(); } });
   $('idFiles').addEventListener('change', e => {
@@ -844,11 +848,23 @@ const postTimed = async (d) => {
     if (!j.ok) throw new Error(j.error || 'failed');
   } finally { clearTimeout(t); }
 };
-/* keep the screen on while photos are going */
-let lock = null;
-const awake = async () => { try { if (sendingPhotos && !document.hidden && navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (e) {} };
+/* sends one file: waits while there is no internet, tries again if it is stuck or refused */
+const sendSafely = async (d) => {
+  for (let t = 1; ; t++) {
+    await back();
+    try { return await postTimed(d); }
+    catch (e) {
+      if (away()) { t--; continue; }   /* internet or screen went off: wait, does not count as a try */
+      if (t >= TRIES) throw e;
+      await pause(2000 * t + Math.random() * 1500);
+    }
+  }
+};
+/* keep the screen on while files are going */
+let lock = null, sendingIds = false;
+const awake = async () => { try { if ((sendingPhotos || sendingIds) && !document.hidden && navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (e) {} };
 document.addEventListener('visibilitychange', awake);
-addEventListener('beforeunload', e => { if (sendingPhotos) { e.preventDefault(); e.returnValue = ''; } });
+addEventListener('beforeunload', e => { if (sendingPhotos || sendingIds) { e.preventDefault(); e.returnValue = ''; } });
 
 $('pform').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -874,17 +890,10 @@ $('pform').addEventListener('submit', async (e) => {
   addEventListener('online', show); addEventListener('offline', show);
   const sendOne = async (p) => {
     const x = await smaller(p.f);
-    for (let t = 1; ; t++) {
-      await back();
-      try {
-        await postTimed({ action: 'photo', from: (TEST ? 'TEST ' : '') + from, fn: p.key ? FOLDER[p.key] : other, taken: fmt(p.d), ...x });
-        return true;
-      } catch (e3) {
-        if (away()) { t--; continue; }   /* internet or screen went off: wait, does not count as a try */
-        if (t >= TRIES) return false;
-        await pause(2000 * t + Math.random() * 1500);
-      }
-    }
+    try {
+      await sendSafely({ action: 'photo', from: (TEST ? 'TEST ' : '') + from, fn: p.key ? FOLDER[p.key] : other, taken: fmt(p.d), ...x });
+      return true;
+    } catch (e3) { return false; }
   };
   const worker = async () => {
     while (next < n && lost < 4) {
@@ -896,7 +905,7 @@ $('pform').addEventListener('submit', async (e) => {
   };
   await Promise.all(Array.from({ length: AT_ONCE }, worker));
   removeEventListener('online', show); removeEventListener('offline', show);
-  sendingPhotos = false; if (lock) { lock.release().catch(() => {}); lock = null; }
+  sendingPhotos = false; if (lock && !sendingIds) { lock.release().catch(() => {}); lock = null; }
   photos = list.filter(p => !done.has(p));
   $('pup').disabled = $('pfiles').disabled = false;
   $('pfiles').parentElement.classList.remove('hidden');
