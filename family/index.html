@@ -776,54 +776,137 @@ const exifDate = async (f) => {
 const pad = n => String(n).padStart(2, '0');
 const fmt = d => d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}` : '';
 const FOLDER = Object.fromEntries(EVENTS.map(e => [e.key, e.name]));
-let photos = [];
+let photos = [], sendingPhotos = false;
 try { $('pname').value = localStorage.getItem('am-name') || ''; } catch (e) {}
+
+/* photos already uploaded from this phone, so choosing them again skips them */
+const SENT = 'am-sent-' + location.pathname.replace(/index\.html$/, '');
+let sent = new Set();
+try { sent = new Set(JSON.parse(localStorage.getItem(SENT) || '[]')); } catch (e) {}
+const idOf = p => [p.f.name, p.f.size, fmt(p.d)].join('|');
+const markSent = p => { sent.add(idOf(p)); try { localStorage.setItem(SENT, JSON.stringify([...sent])); } catch (e) {} };
+const many = n => `${n} photo${n === 1 ? '' : 's'}`;
+
 const renderGroups = () => {
-  const by = {};
+  const by = {}, was = $('unsure') ? $('unsure').value : '';
   photos.forEach(p => { (by[p.key] = by[p.key] || []).push(p); });
-  const rows = EVENTS.filter(e => by[e.key]).map(e => `<div class="g"><b>${esc(e.name)}</b><span>${by[e.key].length} photo${by[e.key].length > 1 ? 's' : ''}</span></div>`);
-  if (by['']) rows.push(`<div class="g unsure"><b>Not sure which function</b><span>${by[''].length} photo${by[''].length > 1 ? 's' : ''}</span>
+  const rows = EVENTS.filter(e => by[e.key]).map(e => `<div class="g"><b>${esc(e.name)}</b><span>${many(by[e.key].length)}</span></div>`);
+  if (by['']) rows.push(`<div class="g unsure"><b>Not sure which function</b><span>${many(by[''].length)}</span>
     <select id="unsure" aria-label="Function for these photos"><option value="">Which function are these from?</option>${EVENTS.map(e => `<option>${esc(e.name)}</option>`).join('')}<option>Other</option></select></div>`);
   $('pgroups').innerHTML = rows.join('');
+  if (was && $('unsure')) $('unsure').value = was;
   $('pup').classList.toggle('hidden', !photos.length);
-  $('pup').textContent = `Upload ${photos.length} photo${photos.length > 1 ? 's' : ''}`;
+  $('pup').textContent = `Upload ${many(photos.length)}`;
 };
 $('pfiles').addEventListener('change', async (e) => {
   $('perr').textContent = ''; $('pstatus').textContent = '';
-  const fs = [...e.target.files].filter(f => /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name));
-  if (fs.length < e.target.files.length) $('perr').textContent = 'Only photos can be added here.';
+  const all = [...e.target.files]; e.target.value = '';
+  if (!all.length) return;
+  const fs = all.filter(f => /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name));
+  if (fs.length < all.length) $('perr').textContent = 'Only photos can be added here.';
   $('pstatus').textContent = 'Reading photos…';
-  photos = await Promise.all(fs.map(async f => { const d = await exifDate(f); return { f, d, key: classify(d) }; }));
-  $('pstatus').textContent = '';
+  const got = [];
+  for (let i = 0; i < fs.length; i += 8)
+    got.push(...await Promise.all(fs.slice(i, i + 8).map(async f => { const d = await exifDate(f); return { f, d, key: classify(d) }; })));
+  photos = got.filter(p => !sent.has(idOf(p)));
+  const skip = got.length - photos.length;
+  $('pstatus').textContent = !skip ? '' : photos.length ? `${many(skip)} already uploaded, so we will skip ${skip === 1 ? 'it' : 'them'}.` : `Already uploaded. Thank you!`;
   renderGroups();
 });
+
+/* Big photos are made smaller on the phone (longest side 2560 px, about 1 MB). Small ones go as they are. */
+const smaller = async (f) => {
+  const raw = async () => ({ mime: f.type || 'image/heic', ext: extOf(f), data: await readB64(f) });
+  if (f.size < 1.2e6 || /gif/.test(f.type)) return raw();
+  let blob = null;
+  try {
+    const bmp = await createImageBitmap(f), k = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const x = c.getContext('2d');
+    x.imageSmoothingQuality = 'high'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(bmp, 0, 0, c.width, c.height);
+    if (bmp.close) bmp.close();
+    blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+    c.width = c.height = 0;   /* give the memory back: phones run out quickly */
+  } catch (e) {}
+  return blob && blob.size < f.size ? { mime: 'image/jpeg', ext: 'jpg', data: await readB64(blob) } : raw();
+};
+
+const AT_ONCE = 2, TRIES = 3, WAIT = 60000;   /* WAIT: a stuck photo is dropped after this, plus 15 s per MB */
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const away = () => document.hidden || navigator.onLine === false;
+const back = async () => { while (away()) await pause(500); };
+const postTimed = async (d) => {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), WAIT + d.data.length / 1e6 * 15000);
+  try {
+    const j = await (await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(d), signal: c.signal })).json();
+    if (!j.ok) throw new Error(j.error || 'failed');
+  } finally { clearTimeout(t); }
+};
+/* keep the screen on while photos are going */
+let lock = null;
+const awake = async () => { try { if (sendingPhotos && !document.hidden && navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (e) {} };
+document.addEventListener('visibilitychange', awake);
+addEventListener('beforeunload', e => { if (sendingPhotos) { e.preventDefault(); e.returnValue = ''; } });
+
 $('pform').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (sendingPhotos || !photos.length) return;
   $('perr').textContent = '';
   const from = $('pname').value.trim();
   if (!from) { $('perr').textContent = 'Please write your name.'; $('pname').focus(); return; }
-  const unsure = $('unsure');
-  if (unsure && !unsure.value) { $('perr').textContent = 'Please choose the function for the photos we could not sort.'; unsure.focus(); return; }
+  const unsure = $('unsure'), other = unsure ? unsure.value : '';
+  if (unsure && !other) { $('perr').textContent = 'Please choose the function for the photos we could not sort.'; unsure.focus(); return; }
   if (!ENDPOINT) { $('perr').textContent = 'Photo upload opens soon.'; return; }
   try { localStorage.setItem('am-name', from); } catch (e2) {}
-  const list = photos.slice(), n = list.length, failed = [];
-  $('pup').disabled = true; $('pprog').classList.remove('hidden'); bar($('pprog'), 0);
-  for (let i = 0; i < n; i++) {
-    const p = list[i];
-    $('pstatus').textContent = `Uploading ${i + 1} of ${n}…`;
-    try {
-      const x = p.f.size > 15e6 ? await shrink(p.f, 4000, .9) : { mime: p.f.type || 'image/heic', ext: extOf(p.f), data: await readB64(p.f) };
-      await post({ action: 'photo', from, fn: p.key ? FOLDER[p.key] : unsure.value, taken: fmt(p.d), ...x });
-    } catch (e3) { failed.push(p); }
-    bar($('pprog'), (i + 1) / n);
-  }
-  photos = failed;
-  $('pup').disabled = false; $('pprog').classList.add('hidden'); $('pfiles').value = '';
+  const list = photos.slice(), n = list.length, done = new Set();
+  let next = 0, lost = 0;   /* lost: photos in a row that failed every try */
+  const show = () => {
+    $('pstatus').textContent = navigator.onLine === false ? 'No internet. We will carry on when it is back.'
+      : `${done.size} of ${n} uploaded. Please keep this page open.`;
+  };
+  sendingPhotos = true; awake();
+  $('pup').disabled = $('pfiles').disabled = true; if (unsure) unsure.disabled = true;
+  $('pup').textContent = 'Uploading…';
+  $('pfiles').parentElement.classList.add('hidden');
+  $('pprog').classList.remove('hidden'); bar($('pprog'), .02); show();
+  addEventListener('online', show); addEventListener('offline', show);
+  const sendOne = async (p) => {
+    const x = await smaller(p.f);
+    for (let t = 1; ; t++) {
+      await back();
+      try {
+        await postTimed({ action: 'photo', from: (TEST ? 'TEST ' : '') + from, fn: p.key ? FOLDER[p.key] : other, taken: fmt(p.d), ...x });
+        return true;
+      } catch (e3) {
+        if (away()) { t--; continue; }   /* internet or screen went off: wait, does not count as a try */
+        if (t >= TRIES) return false;
+        await pause(2000 * t + Math.random() * 1500);
+      }
+    }
+  };
+  const worker = async () => {
+    while (next < n && lost < 4) {
+      const p = list[next++];
+      let good = false;
+      try { good = await sendOne(p); } catch (e3) {}
+      if (good) { lost = 0; done.add(p); markSent(p); bar($('pprog'), done.size / n); show(); } else lost++;
+    }
+  };
+  await Promise.all(Array.from({ length: AT_ONCE }, worker));
+  removeEventListener('online', show); removeEventListener('offline', show);
+  sendingPhotos = false; if (lock) { lock.release().catch(() => {}); lock = null; }
+  photos = list.filter(p => !done.has(p));
+  $('pup').disabled = $('pfiles').disabled = false;
+  $('pfiles').parentElement.classList.remove('hidden');
+  $('pprog').classList.add('hidden');
+  if (unsure) unsure.disabled = false;
   renderGroups();
-  $('pstatus').textContent = failed.length
-    ? `${n - failed.length} of ${n} uploaded. ${failed.length} did not go through: tap Upload to try those again.`
-    : `Thank you! ${n} photo${n > 1 ? 's' : ''} added.`;
-  if (!failed.length) burst(24);
+  $('pstatus').textContent = photos.length
+    ? `${done.size} of ${n} uploaded. ${photos.length} did not go through. Please tap Upload to try again.`
+    : `Thank you! ${many(n)} added.`;
+  if (!photos.length) burst(24);
 });
 }
 </script>
