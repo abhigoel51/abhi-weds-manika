@@ -404,8 +404,8 @@ const waLink = (msg) => `https://wa.me/${RSVP_NUMBER}?text=${encodeURIComponent(
 const KEY = 'ma-rsvp';
 const fresh = () => ({ yes: null, name: '', phone: '', n: 1 });
 let S = fresh(), at0 = 0;
-const steps = () => S.yes === false ? ['come', 'who'] : ['come', 'count', 'who'];
-const message = (r) => `RSVP for Manika & Abhi's wedding\n\n${r.yes ? `Coming: Yes\nNumber of guests: ${r.n}` : 'Coming: No, sorry'}\nName: ${r.name}\nMobile: ${r.phone}`;
+const steps = () => ['come', 'count', 'who'];
+const message = (r) => `RSVP for Manika & Abhi's wedding\n\nComing: Yes\nNumber of guests: ${r.n}\nName: ${r.name}\nMobile: ${r.phone}`;
 const pressed = (b) => `aria-pressed="${b ? 'true' : 'false'}"`;
 const VIEW = {
   come: () => `<h3 tabindex="-1">Will you come to the wedding?</h3><div class="stack">
@@ -448,7 +448,8 @@ $('rsBody').addEventListener('input', e => {
 });
 $('rsBody').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.yes) { S.yes = b.dataset.yes === '1'; at0 = 1; return draw(true); }
+  if (b.dataset.yes === '0') return showSorry();   /* not coming: nothing to fill, nothing is sent */
+  if (b.dataset.yes) { S.yes = true; at0 = 1; return draw(true); }
   if (b.dataset.d) {
     S.n = Math.min(30, Math.max(1, S.n + +b.dataset.d)); draw(false);
     const again = $('rsBody').querySelector(`button[data-d="${b.dataset.d}"]`); if (again) again.focus({ preventScroll: true });
@@ -464,12 +465,20 @@ $('rsForm').addEventListener('submit', e => {
   if (!window.open(url, '_blank')) location.href = url;
   showDone(rec, true);
 });
+function showSorry() {
+  $('rsForm').hidden = true; $('rs').querySelector('.top').hidden = true;
+  const box = $('rsDone'); box.hidden = false;
+  box.innerHTML = `<div class="done"><h3 tabindex="-1">We will miss you!</h3><p>Thank you for letting us know. Your blessings mean a lot to us.</p></div>
+    <button type="button" class="plain" id="rsUndo">Change my answer</button>`;
+  $('rsUndo').addEventListener('click', () => { S.yes = null; at0 = 0; box.hidden = true; $('rsForm').hidden = false; $('rs').querySelector('.top').hidden = false; draw(true); });
+  box.querySelector('h3').focus({ preventScroll: true });
+}
 /* the page cannot know if the guest pressed send in WhatsApp, so it never says "received" */
 function showDone(rec, justNow) {
   $('rsForm').hidden = true; $('rs').querySelector('.top').hidden = true;
   const box = $('rsDone'); box.hidden = false;
-  box.innerHTML = `<div class="done"><h3 tabindex="-1">${rec.yes ? 'Thank you' : 'We will miss you'}, ${esc(rec.name.split(' ')[0])}!</h3>
-    <p>${rec.yes ? `Your reply: <b>coming, ${rec.n} ${rec.n === 1 ? 'person' : 'people'}</b>` : "Your reply: <b>can't come</b>"}</p>
+  box.innerHTML = `<div class="done"><h3 tabindex="-1">Thank you, ${esc(rec.name.split(' ')[0])}!</h3>
+    <p>Your reply: <b>coming, ${rec.n} ${rec.n === 1 ? 'person' : 'people'}</b></p>
     <p>Please press <b>send</b> in WhatsApp so that it reaches us.</p></div>
     <a class="go" style="text-decoration:none" href="${esc(waLink(message(rec)))}" target="_blank" rel="noopener">Open WhatsApp again</a>
     <button type="button" class="plain" id="rsNew">Change my reply</button>`;
@@ -477,10 +486,10 @@ function showDone(rec, justNow) {
     try { localStorage.removeItem(KEY); } catch (e) {}
     S = { ...fresh(), name: rec.name, phone: rec.phone, n: rec.n }; at0 = 0; box.hidden = true; $('rsForm').hidden = false; $('rs').querySelector('.top').hidden = false; draw(true);
   });
-  if (justNow) { box.querySelector('h3').focus({ preventScroll: true }); toTop(); if (rec.yes) burst(30); }
+  if (justNow) { box.querySelector('h3').focus({ preventScroll: true }); toTop(); burst(30); }
 }
 draw(false);
-try { const rec = JSON.parse(localStorage.getItem(KEY) || 'null'); if (rec) showDone(rec, false); } catch (e) {}
+try { const rec = JSON.parse(localStorage.getItem(KEY) || 'null'); if (rec && rec.yes) showDone(rec, false); } catch (e) {}
 
 /* Opening: 4 s after the envelope opens the page glides down very slowly and stops at the functions.
    Any touch, wheel or key stops it for good. If it cannot run, the "Scroll down" arrow shows instead. */
