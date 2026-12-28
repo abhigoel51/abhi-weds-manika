@@ -26,6 +26,7 @@ function render(t) {
   document.getElementById('flap').style.transform = `rotateX(${180 * o}deg)`;
   document.getElementById('pre').style.opacity = 1 - sl; document.getElementById('env').style.transform = `translateY(${150 * o}px)`;
   const seal = document.getElementById('seal'); seal.style.transform = `scale(${1 + .4 * sl + (t < 1.3 ? .03 * Math.sin(t * 5) : 0)})`; seal.style.opacity = 1 - sl;
+  document.querySelectorAll('.hop').forEach((g, i) => { const u = t * 2.1 + i * 1.7; g.style.transform = `translateY(${-1.2 * Math.abs(Math.sin(u))}px) rotate(${3.5 * Math.sin(u)}deg)`; });
   pctx.clearRect(0, 0, 1080, 1920);
   BURST.forEach((b, n) => { for (let i = 0; i < 46; i++) {
     const r = j => rnd(n * 1000 + i * 7 + j), u = t - b - r(1) * 1.4; if (u < 0) continue;
