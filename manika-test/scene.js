@@ -1,5 +1,5 @@
 /* Matches Abhi's own invite video. Every frame depends only on t (seconds), so the final video will match this preview. */
-const DURATION = 53.75;
+const DURATION = 49.9;
 const $id = i => document.getElementById(i);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = x => 1 - Math.pow(1 - clamp(x), 3);
@@ -8,7 +8,7 @@ const set = (el, k, v) => { if (el['_' + k] !== v) { el['_' + k] = v; el.setAttr
 const SC = [...document.querySelectorAll('.sc')].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b,
   kids: [...el.querySelectorAll('[data-d]')].map(k => ({ k, d: +k.dataset.d, fade: k.dataset.k === 'fade' })), zm: el.querySelector('.zm') }));
 const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-const COL = ['#b8476a', '#d38d9c', '#ddc48d', '#f2cdb2', '#efd8d0'], BURST = [[19.7, 22.3], [48.5, 60]];
+const COL = ['#b8476a', '#d38d9c', '#ddc48d', '#f2cdb2', '#efd8d0'], BURST = [[19.7, 22.3], [45.2, 60]];
 const PET = BURST.flatMap(([a, b], n) => Array.from({ length: 48 }, (_, i) => {
   const el = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
   el.setAttribute('rx', 13); el.setAttribute('ry', 8); el.setAttribute('fill', COL[i % 5]); $id('petals').append(el);

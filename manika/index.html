@@ -215,6 +215,7 @@ section.band+footer{padding-top:44px}
 .sdown svg{width:18px;height:18px;animation:sdown 1.3s ease-in-out infinite}
 .sdown:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
 @keyframes sdown{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+.rs .big[data-ev] .tick{border-radius:3px}
 </style>
 <meta name="robots" content="noindex">
 </head>
@@ -311,7 +312,7 @@ section.band+footer{padding-top:44px}
 
 <script>
 {
-const EVENTS = [{"tag": "Friday, 19 February 2027", "name": "Haldi", "date": "Friday, 19 February 2027", "time": "10 am onwards", "venue": "Sunal Sadan", "city": "Haldwani, Uttarakhand", "map": "https://maps.app.goo.gl/YWUteEAGNkeRgdZY9?g_st=ac", "img": "haldi.jpg", "alt": "Manika and Abhi in yellow at their haldi"}, {"tag": "Friday, 19 February 2027", "name": "Mehndi", "date": "Friday, 19 February 2027", "time": "7 pm onwards", "venue": "Sunal Sadan", "city": "Haldwani, Uttarakhand", "map": "https://maps.app.goo.gl/YWUteEAGNkeRgdZY9?g_st=ac", "img": "mehndi.jpg", "alt": "Manika showing her mehndi, with Abhi beside her"}, {"tag": "Saturday, 20 February 2027", "name": "Sangeet", "date": "Saturday, 20 February 2027", "time": "1 pm onwards", "venue": "Amar Garden", "city": "Haldwani, Uttarakhand", "map": "https://maps.app.goo.gl/UUzokTiaERKwX2x98", "img": "sangeet.jpg", "alt": "Manika and Abhi dancing"}, {"tag": "Saturday, 20 February 2027", "name": "Wedding", "date": "Saturday, 20 February 2027", "time": "7 pm onwards", "venue": "Amar Garden", "city": "Haldwani, Uttarakhand", "map": "https://maps.app.goo.gl/UUzokTiaERKwX2x98", "img": "wedding.jpg", "alt": "Manika placing the varmala on Abhi"}, {"tag": "Wednesday, 24 February 2027", "name": "Reception", "date": "Wednesday, 24 February 2027", "time": "", "venue": "Starlit Lawn", "city": "Sangrur, Punjab", "map": "https://maps.app.goo.gl/eSHLeb8hpJXcw1e88", "img": "reception.jpg", "alt": "Manika and Abhi dancing at their reception"}];
+const EVENTS = [{"tag": "Friday, 19 February 2027", "name": "Haldi", "date": "Friday, 19 February 2027", "time": "10 am onwards", "venue": "Sunal Sadan", "city": "Haldwani, Uttarakhand", "map": "https://maps.app.goo.gl/YWUteEAGNkeRgdZY9?g_st=ac", "img": "haldi.jpg", "alt": "Manika and Abhi in yellow at their haldi"}, {"tag": "Friday, 19 February 2027", "name": "Mehndi", "date": "Friday, 19 February 2027", "time": "7 pm onwards", "venue": "Sunal Sadan", "city": "Haldwani, Uttarakhand", "map": "https://maps.app.goo.gl/YWUteEAGNkeRgdZY9?g_st=ac", "img": "mehndi.jpg", "alt": "Manika showing her mehndi, with Abhi beside her"}, {"tag": "Saturday, 20 February 2027", "name": "Sangeet", "date": "Saturday, 20 February 2027", "time": "1 pm onwards", "venue": "Amar Garden", "city": "Haldwani, Uttarakhand", "map": "https://maps.app.goo.gl/UUzokTiaERKwX2x98", "img": "sangeet.jpg?v=2", "alt": "Manika and Abhi dancing"}, {"tag": "Saturday, 20 February 2027", "name": "Wedding", "date": "Saturday, 20 February 2027", "time": "7 pm onwards", "venue": "Amar Garden", "city": "Haldwani, Uttarakhand", "map": "https://maps.app.goo.gl/UUzokTiaERKwX2x98", "img": "wedding.jpg", "alt": "Manika placing the varmala on Abhi"}, {"tag": "Wednesday, 24 February 2027", "name": "Reception", "date": "Wednesday, 24 February 2027", "time": "", "venue": "Starlit Lawn", "city": "Sangrur, Punjab", "map": "https://maps.app.goo.gl/eSHLeb8hpJXcw1e88", "img": "reception.jpg", "alt": "Manika and Abhi dancing at their reception"}];
 const RSVP_NUMBER = "918630410767";
 const WEDDING = new Date(2027, 1, 20, 19, 0, 0);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -398,14 +399,16 @@ sc.addEventListener('pointerup', () => { down = false; check(); });
 sc.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { done = true; heart.classList.add('done'); } });
 sc.tabIndex = 0;
 
-/* ---------- step-by-step RSVP: coming or not > how many > name and mobile > opens WhatsApp with the reply written ---------- */
+/* ---------- step-by-step RSVP: coming or not > how many > which functions > name and mobile > opens WhatsApp with the reply written ---------- */
 const $ = id => document.getElementById(id);
 const waLink = (msg) => `https://wa.me/${RSVP_NUMBER}?text=${encodeURIComponent(msg)}`;
 const KEY = 'ma-rsvp';
-const fresh = () => ({ yes: null, name: '', phone: '', n: 1 });
+const fresh = () => ({ yes: null, name: '', phone: '', n: 1, ev: [] });
 let S = fresh(), at0 = 0;
-const steps = () => ['come', 'count', 'who'];
-const message = (r) => `RSVP for Manika & Abhi's wedding\n\nComing: Yes\nNumber of guests: ${r.n}\nName: ${r.name}\nMobile: ${r.phone}`;
+const steps = () => ['come', 'count', 'func', 'who'];
+const GROUPS = [['Haldi & Mehndi', 'Friday, 19 February'], ['Sangeet & Wedding', 'Saturday, 20 February'], ['Reception', 'Wednesday, 24 February']];
+const evText = (ev) => ev.length === GROUPS.length ? 'All functions' : GROUPS.filter((g, i) => ev.includes(i)).map(g => g[0]).join(', ');
+const message = (r) => `RSVP for Manika & Abhi's wedding\n\nComing: Yes\nNumber of guests: ${r.n}\nFunctions: ${evText(r.ev)}\nName: ${r.name}\nMobile: ${r.phone}`;
 const pressed = (b) => `aria-pressed="${b ? 'true' : 'false'}"`;
 const VIEW = {
   come: () => `<h3 tabindex="-1">Will you come to the wedding?</h3><div class="stack">
@@ -414,6 +417,9 @@ const VIEW = {
   count: () => `<h3 tabindex="-1">How many people are coming?</h3>
     <div class="num"><button type="button" data-d="-1" aria-label="One less" ${S.n <= 1 ? 'disabled' : ''}>−</button><output aria-live="polite">${S.n}</output><button type="button" data-d="1" aria-label="One more" ${S.n >= 30 ? 'disabled' : ''}>+</button></div>
     <p class="numcap">Count yourself also</p>`,
+  func: () => `<h3 tabindex="-1">Which functions will you attend?</h3>
+    <p class="hint2">Tick all that you will come to.</p><div class="stack">
+    ${GROUPS.map(([t, d], i) => `<button type="button" class="big" data-ev="${i}" ${pressed(S.ev.includes(i))}><span>${esc(t)}<small>${d}</small></span><span class="tick">✓</span></button>`).join('')}</div>`,
   who: () => `<h3 tabindex="-1">Your name and mobile number</h3>
     <label class="fld">Your name<input type="text" id="fName" autocomplete="name" value="${esc(S.name)}"></label>
     <label class="fld">Your mobile number<input type="tel" id="fPhone" autocomplete="tel" inputmode="numeric" value="${esc(S.phone)}"></label>
@@ -433,6 +439,7 @@ const draw = (move) => {
 };
 const bad = (m, el) => { $('rsBad').textContent = m; if (el) el.focus(); return false; };
 const ok = () => {
+  if (steps()[at0] === 'func' && !S.ev.length) return bad('Please tick at least one.');
   if (steps()[at0] !== 'who') return true;
   S.name = S.name.trim();
   if (!S.name) return bad('Please write your name.', $('fName'));
@@ -450,6 +457,10 @@ $('rsBody').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.yes === '0') return showSorry();   /* not coming: nothing to fill, nothing is sent */
   if (b.dataset.yes) { S.yes = true; at0 = 1; return draw(true); }
+  if (b.dataset.ev) {
+    const i = +b.dataset.ev; S.ev = S.ev.includes(i) ? S.ev.filter(x => x !== i) : [...S.ev, i]; draw(false);
+    $('rsBody').querySelector(`button[data-ev="${i}"]`).focus({ preventScroll: true });
+  }
   if (b.dataset.d) {
     S.n = Math.min(30, Math.max(1, S.n + +b.dataset.d)); draw(false);
     const again = $('rsBody').querySelector(`button[data-d="${b.dataset.d}"]`); if (again) again.focus({ preventScroll: true });
@@ -459,7 +470,7 @@ $('rsForm').addEventListener('submit', e => {
   e.preventDefault();
   if (S.yes === null || !ok()) return;
   if (at0 < steps().length - 1) { at0++; return draw(true); }
-  const rec = { yes: S.yes, name: S.name, phone: S.phone, n: S.n };
+  const rec = { yes: S.yes, name: S.name, phone: S.phone, n: S.n, ev: S.ev };
   try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch (e2) {}
   const url = waLink(message(rec));
   if (!window.open(url, '_blank')) location.href = url;
@@ -478,18 +489,18 @@ function showDone(rec, justNow) {
   $('rsForm').hidden = true; $('rs').querySelector('.top').hidden = true;
   const box = $('rsDone'); box.hidden = false;
   box.innerHTML = `<div class="done"><h3 tabindex="-1">Thank you, ${esc(rec.name.split(' ')[0])}!</h3>
-    <p>Your reply: <b>coming, ${rec.n} ${rec.n === 1 ? 'person' : 'people'}</b></p>
+    <p>Your reply: <b>coming, ${rec.n} ${rec.n === 1 ? 'person' : 'people'}</b><br>${esc(evText(rec.ev))}</p>
     <p>Please press <b>send</b> in WhatsApp so that it reaches us.</p></div>
     <a class="go" style="text-decoration:none" href="${esc(waLink(message(rec)))}" target="_blank" rel="noopener">Open WhatsApp again</a>
     <button type="button" class="plain" id="rsNew">Change my reply</button>`;
   $('rsNew').addEventListener('click', () => {
     try { localStorage.removeItem(KEY); } catch (e) {}
-    S = { ...fresh(), name: rec.name, phone: rec.phone, n: rec.n }; at0 = 0; box.hidden = true; $('rsForm').hidden = false; $('rs').querySelector('.top').hidden = false; draw(true);
+    S = { ...fresh(), name: rec.name, phone: rec.phone, n: rec.n, ev: rec.ev }; at0 = 0; box.hidden = true; $('rsForm').hidden = false; $('rs').querySelector('.top').hidden = false; draw(true);
   });
   if (justNow) { box.querySelector('h3').focus({ preventScroll: true }); toTop(); burst(30); }
 }
 draw(false);
-try { const rec = JSON.parse(localStorage.getItem(KEY) || 'null'); if (rec && rec.yes) showDone(rec, false); } catch (e) {}
+try { const rec = JSON.parse(localStorage.getItem(KEY) || 'null'); if (rec && rec.yes && rec.ev) showDone(rec, false); } catch (e) {}
 
 /* Opening: 4 s after the envelope opens the page glides down very slowly and stops at the functions.
    Any touch, wheel or key stops it for good. If it cannot run, the "Scroll down" arrow shows instead. */
